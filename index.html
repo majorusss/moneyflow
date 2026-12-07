@@ -4931,6 +4931,43 @@ body.dial-on::before {
   .dial-btn { padding: 8px 12px 8px 9px; font-size: 12.5px; }
 }
 
+
+/* --------------------- вкладки настроек ------------------------------ */
+.settings-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: 0 0 14px;
+  background: var(--bg);
+  padding: 6px 0;
+}
+
+.settings-tabs .seg-btn { font-size: 12px; padding: 9px 4px; }
+
+
+/* --------------------- приветствие: один путь ------------------------ */
+.wl-main { margin-top: 18px; }
+
+.wl-alt {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+
+.wl-link {
+  background: none;
+  border: 0;
+  padding: 2px 4px;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.wl-sep { opacity: .5; padding: 0 2px; }
+
 </style>
     <style>
 /* ===================== СТИЛИ ИНТЕРФЕЙСА ================================
@@ -6247,7 +6284,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     spendGroup: 'category',
     weekStart: null,
     /* персонализация */
-    tabs: ['dashboard', 'tx', 'budget', 'goals', 'debts', 'portfolio', 'analysis'],
+    tabs: ['dashboard', 'tx', 'budget', 'goals'],
     accent: '',
     radius: 'soft',
     style: 'fintech',
@@ -6256,7 +6293,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     shadows: true,
     motion: true,
     nums: false,
-    dashHidden: [],
+    dashHidden: ['backup', 'smart', 'assistant', 'challenge', 'awards', 'debts', 'analytics', 'unexpected'],
     font: 'system',
     appIcon: 'wallet',
     seasonalIcon: true,
@@ -6265,6 +6302,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     name: '',
     hideEmpty: false,
     mode: 'full',
+    settingsTab: 'main',
     collapsed: [],
     onboarded: false,
     pin: '',
@@ -6278,6 +6316,13 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     try {
       const raw = readRaw(PREFS_KEY);
       prefs = raw ? Object.assign(defaultPrefs(), JSON.parse(raw)) : defaultPrefs();
+    /* обновление 2.1: упрощаем стартовый вид один раз */
+    if (!prefs.cleanup21) {
+      prefs.cleanup21 = true;
+      prefs.tabs = ['dashboard', 'tx', 'budget', 'goals'];
+      prefs.dashHidden = ['backup', 'smart', 'assistant', 'challenge', 'awards', 'debts', 'analytics', 'unexpected'];
+    }
+
     /* миграция старых значений темы */
     if (prefs.theme === 'dark') prefs.theme = 'night';
     if (prefs.theme === 'light') prefs.theme = 'day';
@@ -10020,11 +10065,13 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       `<div class="welcome-screen">` +
       `<div class="wl-logo">💰</div>` +
       `<h1 class="wl-title">MoneyFlow</h1>` +
-      `<p class="wl-sub">Траты, доходы и цели. Работает без интернета — данные остаются на этом устройстве.</p>` +
-      `<button class="btn btn-primary btn-block" data-action="onboarding">Настроить за минуту</button>` +
-      `<button class="btn btn-ghost btn-block" data-action="welcome-demo">Посмотреть на демо-данных</button>` +
-      `<button class="btn btn-ghost btn-block" data-action="import-json">Восстановить из копии</button>` +
-      `<p class="wl-note">Демо-данные и копию можно удалить в любой момент: Настройки → Данные.</p>` +
+      `<p class="wl-sub">Траты, доходы и цели. Работает без интернета, данные остаются на телефоне.</p>` +
+      `<button class="btn btn-primary btn-block wl-main" data-action="onboarding">Начать — 3 шага</button>` +
+      `<p class="wl-alt">` +
+      `<button class="wl-link" data-action="welcome-demo">посмотреть на демо-данных</button>` +
+      `<span class="wl-sep">·</span>` +
+      `<button class="wl-link" data-action="import-json">восстановить из копии</button>` +
+      `</p>` +
       `</div>`
     );
   }
@@ -11630,12 +11677,65 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     );
   }
 
-  S.settings = function () {
-    const st = MF.state;
-    const balances = MF.accountBalances();
-    const theme = MF.prefs.theme;
+  /* S.settings живёт в js/settings.js */
 
-    const accounts = st.accounts
+  /* части экрана настроек доступны новому модулю */
+  MF.settingsParts = {
+    payday: paydaySettings,
+    rules: rulesSettings,
+    tabsBlock: settingsTabsBlock
+  };
+  MF.formatRateValue = formatRate;
+
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</script>
+    <script>
+/* js/settings.js */
+/* =========================================================================
+   MoneyFlow — экран «Настройки»
+   Четыре подэкрана вместо одной длинной простыни:
+   Основное · Вид · Данные · Помощник
+   ========================================================================= */
+(function (MF) {
+  const UI = MF.UI;
+  const esc = UI.esc;
+  const L = MF.labels || {};
+
+  function catList(kind) {
+    return (MF.state.categories || [])
+      .filter((c) => c.kind === kind)
+      .map(
+        (c) =>
+          `<div class="list-row" data-action="category-edit" data-id="${c.id}" style="border:0;padding:9px 0">` +
+          `<span class="row-ico" style="background:${c.color}22">${c.icon}</span>` +
+          `<span class="row-text"><span class="row-title">${esc(c.name)}</span></span>` +
+          UI.addBtn({ cat: c.id, type: kind, label: 'Добавить: ' + c.name }) +
+          `<span class="chev">${UI.icon('right', '', 16)}</span></div>`
+      )
+      .join('');
+  }
+
+  /* ---------------------------- основное ------------------------------ */
+  function mainTab() {
+    const balances = MF.accountBalances();
+    const accounts = (MF.state.accounts || [])
       .map((a) => {
         const cur = MF.currency(a.currency);
         const foreign = a.currency !== MF.baseCode();
@@ -11655,88 +11755,75 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       })
       .join('');
 
-    const catList = (kind) =>
-      st.categories
-        .filter((c) => c.kind === kind)
-        .map(
-          (c) =>
-            `<div class="list-row" data-action="category-edit" data-id="${c.id}" style="border:0;padding:9px 0">` +
-            `<span class="row-ico" style="background:${c.color}22">${c.icon}</span>` +
-            `<span class="row-text"><span class="row-title">${esc(c.name)}</span></span>` +
-            UI.addBtn({ cat: c.id, type: kind, label: 'Добавить: ' + c.name }) +
-            `<span class="chev">${UI.icon('right', '', 16)}</span></div>`
-        )
-        .join('');
-
     return (
-      UI.header({ title: 'Настройки', sub: 'Счета, категории, тема и данные', noGear: true }) +
-
       `<div class="sec-head"><h2 class="sec-title">Счета</h2>` +
       `<button class="card-link" data-action="account-new">+ Добавить</button></div>` +
       `<div class="card list-group">${accounts}</div>` +
-
       `<div class="sec-head"><h2 class="sec-title">Категории расходов</h2>` +
       `<button class="card-link" data-action="category-new" data-kind="expense">+ Добавить</button></div>` +
       `<div class="card list-group cols2">${catList('expense')}</div>` +
-
       `<div class="sec-head"><h2 class="sec-title">Категории доходов</h2>` +
       `<button class="card-link" data-action="category-new" data-kind="income">+ Добавить</button></div>` +
       `<div class="card list-group cols2">${catList('income')}</div>` +
-
-      `<div class="sec-head"><h2 class="sec-title">Приложение</h2></div>` +
+      `<div class="sec-head"><h2 class="sec-title">Личные данные</h2></div>` +
       `<div class="card">` +
-      `<div class="field"><span class="field-label">Диагностика</span>` +
-      `<button class="btn btn-ghost btn-block" data-action="diagnostics">Проверить приложение</button></div>` +
-      `<div class="field"><span class="field-label">Мастер настройки</span>` +
-      `<button class="btn btn-ghost btn-block" data-action="onboarding">Пройти заново (3 шага)</button></div>` +
-      `<div class="field" style="margin-bottom:0"><label for="pinValue">PIN-код (4–6 цифр)</label>` +
+      `<div class="field"><label for="prefName">Как вас зовут (для приветствия)</label>` +
       `<div class="row-between" style="gap:8px">` +
-      `<input id="pinValue" class="input" inputmode="numeric" maxlength="6" placeholder="${
-        MF.first && MF.first.hasPin() ? '••••' : 'не задан'
-      }" style="flex:1">` +
-      `<button class="btn btn-ghost btn-sm" data-action="pin-set">Сохранить</button></div>` +
-      `<div class="tiny" style="margin-top:6px">Пустое поле — отключить. Приложение спросит код при открытии.</div></div>` +
-      `</div>` +
-      `<div class="sec-head"><h2 class="sec-title">Оформление</h2></div>` +
+      `<input id="prefName" class="input" maxlength="20" placeholder="Например: Аня" value="${esc(
+        MF.prefs.name || ''
+      )}" style="flex:1">` +
+      `<button class="btn btn-ghost btn-sm" data-action="name-save">Сохранить</button></div></div>` +
+      `<div class="field" style="margin-bottom:0"><label for="baseCur">Основная валюта (в ней считаются итоги)</label>` +
+      `<select id="baseCur" class="input" data-action="base-currency">` +
+      MF.currencies
+        .map(
+          (c) =>
+            `<option value="${c.code}" ${c.code === MF.baseCode() ? 'selected' : ''}>${c.symbol} ${c.name} (${c.code})</option>`
+        )
+        .join('') +
+      `</select></div></div>` +
+/* обзор и меню */
+      `<div class="sec-head"><h2 class="sec-title">Обзор и меню</h2></div>` +
       `<div class="card">` +
-      `<div class="field"><span class="field-label">Тема</span>` +
-      `<div class="theme-grid">` +
-      ((MF.App && MF.App.themes) || [])
+      `<div class="field"><span class="field-label">Обзор</span>` +
+      `<div class="seg seg-2" style="margin:0">` +
+      `<button class="${MF.prefs.mode === 'simple' ? 'active' : ''}" data-action="mode-set" data-id="simple">Простой</button>` +
+      `<button class="${MF.prefs.mode !== 'simple' ? 'active' : ''}" data-action="mode-set" data-id="full">Полный</button>` +
+      `</div><div class="tiny" style="margin-top:6px">Простой оставляет баланс, «сегодня можно», бюджет и цели.</div></div>` +
+      MF.settingsParts.tabsBlock() +
+            MF.settingsParts.payday() +
+      MF.settingsParts.rules()
+    );
+  }
+
+  /* ------------------------------ вид --------------------------------- */
+  function lookTab() {
+    const theme = MF.prefs.theme;
+    const themes = (MF.App && MF.App.themes) || [];
+    const accents = (MF.App && MF.App.accents) || [];
+    const icons = (MF.appicons && MF.appicons.variants) || [];
+
+    return (
+      `<div class="sec-head"><h2 class="sec-title">Внешний вид</h2></div>` +
+      `<div class="card">` +
+      `<div class="field"><span class="field-label">Тема</span><div class="theme-grid">` +
+      themes
         .map(
           (t) =>
-            `<button class="theme-chip ${MF.prefs.theme === t.id ? 'active' : ''}" data-action="theme-set" data-id="${t.id}">` +
+            `<button class="theme-chip ${theme === t.id ? 'active' : ''}" data-action="theme-set" data-id="${t.id}">` +
             `<span class="theme-prev">${t.colors.map((c) => `<i style="background:${c}"></i>`).join('')}</span>` +
             `<span class="theme-name">${t.name}</span></button>`
         )
         .join('') +
       `</div></div>` +
-      `<div class="field"><span class="field-label">Иконка приложения</span>` +
-      `<div class="icon-grid">` +
-      ((MF.appicons && MF.appicons.variants) || [])
+      `<div class="field"><span class="field-label">Акцентный цвет</span><div class="accent-row">` +
+      accents
         .map(
-          (v) =>
-            `<button class="icon-chip ${MF.prefs.appIcon === v.id ? 'active' : ''}" data-action="app-icon" data-id="${v.id}" title="${v.name}">${v.svg}</button>`
+          (c) =>
+            `<button class="accent-dot ${MF.prefs.accent === c ? 'active' : ''}" data-action="accent-set" data-id="${c}" style="background:${c}" aria-label="${c}"></button>`
         )
         .join('') +
-      `</div>` +
-      `<div class="tiny" style="margin-top:8px">Внутри приложения меняется значок вкладки. Значок на рабочем столе и в APK — после пересборки с выбранной иконкой.</div></div>` +
-      `<div class="field"><span class="field-label">Сезонная иконка</span>` +
-      `<div class="seg seg-2" style="margin:0">` +
-      `<button class="${MF.prefs.seasonalIcon !== false ? 'active' : ''}" data-action="seasonal-set" data-id="on">Включать</button>` +
-      `<button class="${MF.prefs.seasonalIcon === false ? 'active' : ''}" data-action="seasonal-set" data-id="off">Выключить</button>` +
-      `</div>` +
-      `<div class="tiny" style="margin-top:6px">В декабре — праздничная иконка, в январе и феврале — зимняя.</div></div>` +
-      '<div class="field"><span class="field-label">Помощник</span>' +
-      '<button type="button" class="switch-row" data-action="' + (MF.prefs.mentor !== false ? 'mentor-off' : 'mentor-on') + '">' +
-      '<span>Персонаж-проводник Фин</span><span class="switch ' + (MF.prefs.mentor !== false ? 'on' : '') + '"><i></i></span></button>' +
-      '<div class="tiny" style="margin-top:6px">Показывает, где что находится, и отвечает на вопросы. Кнопка — слева внизу.</div></div>' +
-      (MF.remind && MF.remind.settingsHtml ? MF.remind.settingsHtml() : '') +
-      paydaySettings() +
-      rulesSettings() +
-      (MF.i18n && MF.i18n.pickerHtml ? MF.i18n.pickerHtml() : '') +
-      (MF.looks && MF.looks.pickerHtml ? MF.looks.pickerHtml() : '') +
-      (MF.custom && MF.custom.pickerHtml ? MF.custom.pickerHtml() : '') +
-      (MF.bg && MF.bg.pickerHtml ? MF.bg.pickerHtml() : '') +
+      `</div></div>` +
       `<div class="field"><span class="field-label">Форма углов</span>` +
       `<div class="seg seg-3" style="margin:0">` +
       `<button class="${(MF.prefs.radius || 'soft') === 'soft' ? 'active' : ''}" data-action="radius-set" data-id="soft">Мягкая</button>` +
@@ -11749,100 +11836,62 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       `<button class="${MF.prefs.cards === 'glass' ? 'active' : ''}" data-action="cards-set" data-id="glass">Стекло</button>` +
       `<button class="${MF.prefs.cards === 'flat' ? 'active' : ''}" data-action="cards-set" data-id="flat">Плоские</button>` +
       `</div></div>` +
-      `<div class="field"><span class="field-label">Акцентный цвет</span>` +
-      `<div class="accent-row">` +
-      ((MF.App && MF.App.accents) || [])
-        .map(
-          (c) =>
-            `<button class="accent-dot ${MF.prefs.accent === c ? 'active' : ''}" data-action="accent-set" data-id="${c}" style="background:${c}" aria-label="${c}"></button>`
-        )
-        .join('') +
-      `</div></div>` +
-      `<div class="field"><span class="field-label">Обзор</span>` +
-      `<div class="seg seg-2" style="margin:0">` +
-      `<button class="${MF.prefs.mode === 'simple' ? 'active' : ''}" data-action="mode-set" data-id="simple">Простой</button>` +
-      `<button class="${MF.prefs.mode !== 'simple' ? 'active' : ''}" data-action="mode-set" data-id="full">Полный</button>` +
-      `</div>` +
-      `<div class="tiny" style="margin-top:6px">Простой оставляет баланс, «сегодня можно», бюджет и цели. Полный показывает все блоки.</div></div>` +
       `<div class="field"><span class="field-label">Плотность</span>` +
       `<div class="seg seg-2" style="margin:0">` +
       `<button class="${MF.prefs.density !== 'compact' ? 'active' : ''}" data-action="density-set" data-id="normal">Обычная</button>` +
       `<button class="${MF.prefs.density === 'compact' ? 'active' : ''}" data-action="density-set" data-id="compact">Компактная</button>` +
       `</div></div>` +
-      `<div class="field"><label for="prefName">Как вас зовут (для приветствия)</label>` +
-      `<div class="row-between" style="gap:8px">` +
-      `<input id="prefName" class="input" maxlength="20" placeholder="Например: Аня" value="${esc(MF.prefs.name || '')}" style="flex:1">` +
-      `<button class="btn btn-ghost btn-sm" data-action="name-save">Сохранить</button></div></div>` +
-      `<div class="field" style="margin-bottom:0"><label for="baseCur">Основная валюта (в ней считаются итоги)</label>` +
-      `<select id="baseCur" class="input" data-action="base-currency">` +
-      MF.currencies
+      `<div class="field"><span class="field-label">Иконка приложения</span><div class="icon-grid">` +
+      icons
         .map(
-          (c) =>
-            `<option value="${c.code}" ${c.code === MF.baseCode() ? 'selected' : ''}>${c.symbol} ${c.name} (${c.code})</option>`
+          (v) =>
+            `<button class="icon-chip ${MF.prefs.appIcon === v.id ? 'active' : ''}" data-action="app-icon" data-id="${v.id}" title="${v.name}">${v.svg}</button>`
         )
         .join('') +
-      `</select></div>` +
-      `</div>` +
-      settingsTabsBlock() +
-
-      `<div class="sec-head"><h2 class="sec-title">Курсы валют</h2>` +
-      `<button class="card-link" data-action="rates-reset">Сбросить</button></div>` +
-      `<div class="card">` +
-      `<p class="tiny" style="margin-bottom:10px">Курсы задаются вручную: приложение не обращается в интернет. ` +
-      `Меняйте, когда курс заметно уходит.</p>` +
-      MF.currencies
-        .filter((c) => c.code !== MF.baseCode())
-        .map(
-          (c) =>
-            `<div class="rate-row"><span class="rate-name"><b>${c.symbol}</b> ${esc(c.name)}</span>` +
-            `<span class="rate-eq">1 ${c.symbol} =</span>` +
-            `<input class="input rate-input" data-rate="${c.code}" inputmode="decimal" value="${formatRate(
-              MF.rate(c.code)
-            )}">` +
-            `<span class="rate-base">${MF.currency(MF.baseCode()).symbol}</span></div>`
-        )
-        .join('') +
+      `</div><div class="tiny" style="margin-top:8px">Внутри приложения меняется значок вкладки. Значок на рабочем столе и в APK — после пересборки.</div></div>` +
+      `<div class="field" style="margin-bottom:0"><span class="field-label">Сезонная иконка</span>` +
+      `<div class="seg seg-2" style="margin:0">` +
+      `<button class="${MF.prefs.seasonalIcon !== false ? 'active' : ''}" data-action="seasonal-set" data-id="on">Включать</button>` +
+      `<button class="${MF.prefs.seasonalIcon === false ? 'active' : ''}" data-action="seasonal-set" data-id="off">Выключить</button>` +
+      `</div><div class="tiny" style="margin-top:6px">В декабре — праздничная, в январе и феврале — зимняя.</div></div>` +
       `</div>` +
 
+      (MF.i18n && MF.i18n.pickerHtml ? MF.i18n.pickerHtml() : '') +
+      (MF.looks && MF.looks.pickerHtml ? MF.looks.pickerHtml() : '') +
+      (MF.custom && MF.custom.pickerHtml ? MF.custom.pickerHtml() : '') +
+      (MF.bg && MF.bg.pickerHtml ? MF.bg.pickerHtml() : '') +
+
+`</div>`
+    );
+  }
+
+  /* ----------------------------- данные -------------------------------- */
+  function dataTab() {
+    const rows = [
+      ['export-json', 'download', 'Резервная копия', 'Скачать все данные в JSON'],
+      ['import-json', 'upload', 'Восстановить из файла', 'Загрузить JSON-копию'],
+      ['export-csv', 'list', 'Таблица для Excel', 'Экспорт операций в CSV'],
+      ['family-open', 'users', 'Семейный режим', 'Общий бюджет через обмен копиями'],
+      ['csv-import', 'download', 'Импорт выписки', 'CSV из интернет-банка'],
+      ['report-open', 'share', 'Отчёт за месяц', 'Открыть и сохранить в PDF'],
+      ['data-demo', 'spark', 'Загрузить демо-данные', 'Пример на 6 месяцев']
+    ]
+      .map(
+        ([action, icon, title, sub]) =>
+          `<div class="list-row" data-action="${action}" style="border-bottom:1px solid var(--line)">` +
+          `<span class="row-ico">${UI.icon(icon === 'users' ? 'chat' : icon, '', 17)}</span>` +
+          `<span class="row-text"><span class="row-title">${esc(title)}</span>` +
+          `<span class="row-sub">${esc(sub)}</span></span>` +
+          `<span class="chev">${UI.icon('right', '', 16)}</span></div>`
+      )
+      .join('');
+
+    return (
       `<div class="sec-head"><h2 class="sec-title">Данные</h2>` +
-      `<span class="badge">${st.transactions.length} операций</span></div>` +
+      `<span class="badge">${(MF.state.transactions || []).length} операций</span></div>` +
       `<div class="card list-group">` +
-      `<div class="list-row" data-action="export-json" style="border-bottom:1px solid var(--line)">` +
-      `<span class="row-ico">${UI.icon('download', '', 17)}</span>` +
-      `<span class="row-text"><span class="row-title">Резервная копия</span>` +
-      `<span class="row-sub">Скачать все данные в JSON</span></span>` +
-      `<span class="chev">${UI.icon('right', '', 16)}</span></div>` +
-      `<div class="list-row" data-action="import-json" style="border-bottom:1px solid var(--line)">` +
-      `<span class="row-ico">${UI.icon('upload', '', 17)}</span>` +
-      `<span class="row-text"><span class="row-title">Восстановить из файла</span>` +
-      `<span class="row-sub">Загрузить JSON-копию</span></span>` +
-      `<span class="chev">${UI.icon('right', '', 16)}</span></div>` +
-      `<div class="list-row" data-action="export-csv" style="border-bottom:1px solid var(--line)">` +
-      `<span class="row-ico">${UI.icon('list', '', 17)}</span>` +
-      `<span class="row-text"><span class="row-title">Таблица для Excel</span>` +
-      `<span class="row-sub">Экспорт операций в CSV</span></span>` +
-      `<span class="chev">${UI.icon('right', '', 16)}</span></div>` +
+      rows +
       (MF.autobackup ? MF.autobackup.rowHtml() : '') +
-      `<div class="list-row" data-action="family-open" style="border-bottom:1px solid var(--line)">` +
-      `<span class="row-ico">👨‍👩‍👧</span>` +
-      `<span class="row-text"><span class="row-title">Семейный режим</span>` +
-      `<span class="row-sub">Общий бюджет через обмен копиями</span></span>` +
-      `<span class="chev">${UI.icon('right', '', 16)}</span></div>` +
-      `<div class="list-row" data-action="csv-import" style="border-bottom:1px solid var(--line)">` +
-      `<span class="row-ico">${UI.icon('download', '', 17)}</span>` +
-      `<span class="row-text"><span class="row-title">Импорт выписки</span>` +
-      `<span class="row-sub">Загрузить CSV из интернет-банка</span></span>` +
-      `<span class="chev">${UI.icon('right', '', 16)}</span></div>` +
-      `<div class="list-row" data-action="report-open" style="border-bottom:1px solid var(--line)">` +
-      `<span class="row-ico">${UI.icon('share', '', 17)}</span>` +
-      `<span class="row-text"><span class="row-title">Отчёт за месяц</span>` +
-      `<span class="row-sub">Открыть и сохранить в PDF</span></span>` +
-      `<span class="chev">${UI.icon('right', '', 16)}</span></div>` +
-      `<div class="list-row" data-action="data-demo">` +
-      `<span class="row-ico">${UI.icon('spark', '', 17)}</span>` +
-      `<span class="row-text"><span class="row-title">Загрузить демо-данные</span>` +
-      `<span class="row-sub">Пример на 6 месяцев — можно посмотреть, как всё работает</span></span>` +
-      `<span class="chev">${UI.icon('right', '', 16)}</span></div>` +
       `<div class="list-row" data-action="data-wipe" style="border-top:1px solid var(--line);border-bottom:0">` +
       `<span class="row-ico" style="background:rgba(255,107,122,.14);color:var(--red)">${UI.icon('trash', '', 17)}</span>` +
       `<span class="row-text"><span class="row-title" style="color:var(--red)">Удалить все данные</span>` +
@@ -11850,37 +11899,95 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       `<span class="chev">${UI.icon('right', '', 16)}</span></div>` +
       `</div>` +
 
-      `<div class="sec-head"><h2 class="sec-title">Приложение</h2></div>` +
+      `<div class="sec-head"><h2 class="sec-title">Курсы валют</h2>` +
+      `<button class="card-link" data-action="rates-reset">Сбросить</button></div>` +
+      `<div class="card">` +
+      `<p class="tiny" style="margin-bottom:10px">Курсы задаются вручную: приложение не обращается в интернет.</p>` +
+      MF.currencies
+        .filter((c) => c.code !== MF.baseCode())
+        .map(
+          (c) =>
+            `<div class="rate-row"><span class="rate-name"><b>${c.symbol}</b> ${esc(c.name)}</span>` +
+            `<span class="rate-eq">1 ${c.symbol} =</span>` +
+            `<input class="input rate-input" data-rate="${c.code}" inputmode="decimal" value="${MF.formatRateValue(
+              MF.rate(c.code)
+            )}">` +
+            `<span class="rate-base">${MF.currency(MF.baseCode()).symbol}</span></div>`
+        )
+        .join('') +
+      `</div>` +
+
+      `<div class="sec-head"><h2 class="sec-title">Защита и обслуживание</h2></div>` +
+      `<div class="card">` +
+      `<div class="field"><label for="pinValue">PIN-код (4–6 цифр)</label>` +
+      `<div class="row-between" style="gap:8px">` +
+      `<input id="pinValue" class="input" inputmode="numeric" maxlength="6" placeholder="${
+        MF.first && MF.first.hasPin() ? '••••' : 'не задан'
+      }" style="flex:1">` +
+      `<button class="btn btn-ghost btn-sm" data-action="pin-set">Сохранить</button></div>` +
+      `<div class="tiny" style="margin-top:6px">Пустое поле — отключить.</div></div>` +
+      `<div class="field"><span class="field-label">Мастер настройки</span>` +
+      `<button class="btn btn-ghost btn-block" data-action="onboarding">Пройти заново (3 шага)</button></div>` +
+      `<div class="field" style="margin-bottom:0"><span class="field-label">Диагностика</span>` +
+      `<button class="btn btn-ghost btn-block" data-action="diagnostics">Проверить приложение</button></div>` +
+      `</div>` +
+
+      `<div class="sec-head"><h2 class="sec-title">О приложении</h2></div>` +
       `<div class="card">` +
       `<div class="row-between" style="margin-bottom:10px"><span class="card-title">MoneyFlow</span>` +
-      `<span class="badge">v2.0</span></div>` +
+      `<span class="badge">v2.1</span></div>` +
       `<p class="tiny" style="line-height:1.6">Работает офлайн и хранит данные только на этом устройстве. ` +
-      `Установите как приложение: в Chrome или Edge нажмите «Установить» в адресной строке, ` +
-      `на iPhone — «Поделиться» → «На экран Домой».</p>` +
-      `<p class="tiny" style="margin-top:10px">${MF.storageOk() ? 'Хранилище устройства доступно ✓' : '⚠️ Хранилище недоступно — данные не сохранятся после перезагрузки.'}</p>` +
-      `<p class="tiny">Данных в базе: ${MF.storageInfo ? MF.storageInfo().txs : 0} операций · ${MF.storageInfo ? MF.storageInfo().kb : 0} КБ` +
-        (MF.storageInfo && MF.storageInfo().kb > 3500 ? ' · близко к пределу, сделайте копию' : '') +
-        `</p>` +
+      `Установите как приложение: Chrome — «Установить» в адресной строке, iPhone — «Поделиться» → «На экран Домой».</p>` +
+      `<p class="tiny" style="margin-top:10px">${MF.storageOk() ? 'Хранилище доступно ✓' : '⚠️ Хранилище недоступно'}</p>` +
+      `<p class="tiny">В базе: ${MF.storageInfo ? MF.storageInfo().txs : 0} операций · ${
+        MF.storageInfo ? MF.storageInfo().kb : 0
+      } КБ</p>` +
       `</div>`
     );
+  }
+
+  /* ---------------------------- помощник ------------------------------- */
+  function helpTab() {
+    return (
+      `<div class="sec-head"><h2 class="sec-title">Помощник и подсказки</h2></div>` +
+      `<div class="card">` +
+      (MF.mentor && MF.mentor.settingsHtml ? MF.mentor.settingsHtml() : '') +
+      `</div>` +
+      (MF.remind && MF.remind.settingsHtml ? MF.remind.settingsHtml() : '') +
+      MF.settingsParts.rules()
+    );
+  }
+
+  const SUBS = {
+    main: 'счета, категории, зарплата',
+    look: 'тема, шрифт, фон, меню',
+    data: 'копии, курсы, защита',
+    help: 'Фин, напоминания, правила'
   };
-})(typeof window !== 'undefined' ? window : globalThis);
 
+  MF.screens.settings = function () {
+    const tab = ['main', 'look', 'data', 'help'].indexOf(MF.prefs.settingsTab) >= 0 ? MF.prefs.settingsTab : 'main';
+    const body = tab === 'look' ? lookTab() : tab === 'help' ? helpTab() : tab === 'data' ? dataTab() : mainTab();
 
+    return (
+      UI.header({ title: 'Настройки', sub: SUBS[tab], noGear: true }) +
+      `<div class="seg seg-4 settings-tabs">` +
+      `<button class="seg-btn ${tab === 'main' ? 'active' : ''}" data-action="settings-tab" data-id="main">Основное</button>` +
+      `<button class="seg-btn ${tab === 'look' ? 'active' : ''}" data-action="settings-tab" data-id="look">Вид</button>` +
+      `<button class="seg-btn ${tab === 'data' ? 'active' : ''}" data-action="settings-tab" data-id="data">Данные</button>` +
+      `<button class="seg-btn ${tab === 'help' ? 'active' : ''}" data-action="settings-tab" data-id="help">Помощник</button>` +
+      `</div>` +
+      body
+    );
+  };
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+  MF.setSettingsTab = function (id) {
+    MF.prefs.settingsTab = ['main', 'look', 'data', 'help'].indexOf(id) >= 0 ? id : 'main';
+    MF.savePrefs();
+    if (MF.App && MF.App.render) MF.App.render();
+    window.scrollTo(0, 0);
+  };
+})(window.MF);
 
 </script>
     <script>
@@ -18390,6 +18497,18 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
   };
 
   /* ------------------------- внешний вид ------------------------------- */
+  /* отдельного экрана больше нет: открываем панель Фина */
+  MF.screens.ask = function () {
+    setTimeout(function () {
+      M.open();
+      if (MF.App) MF.App.go('dashboard');
+    }, 60);
+    return (
+      '<div class="empty"><div class="empty-ico">💬</div>' +
+      '<h3>Фин уже здесь</h3><p>Открываем помощника…</p></div>'
+    );
+  };
+
   M.face = function (size) {
     const tiers = { weapon: 0, armor: 1, helmet: 0, boots: 0, amulet: 0 };
     const colors = { top: '#2ec4b6', bottom: '#17766f', cape: '#0d5a55' };
@@ -18898,6 +19017,9 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
   /* приглашение на Обзоре — пока экскурсия не пройдена */
   M.inviteHtml = function () {
     if (!M.enabled() || MF.prefs.mentorTourDone) return '';
+    /* показываем, когда человек уже что-то внёс */
+    const txCount = (MF.state.transactions || []).length;
+    if (txCount < 3) return '';
     return (
       '<div class="card mentor-invite" data-action="mentor-tour" style="cursor:pointer">' +
       '<div class="mi-face">' + M.face(58) + '</div>' +
@@ -21053,14 +21175,12 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     { id: 'debts', label: 'Долги', icon: 'debt' },
     { id: 'portfolio', label: 'Портфель', icon: 'briefcase' },
     { id: 'analysis', label: 'Анализ', icon: 'chart' },
-    { id: 'awards', label: 'Награды', icon: 'trophy' },
+    { id: 'awards', label: 'Игра', icon: 'trophy' },
     { id: 'calendar', label: 'Платежи', icon: 'calendar' },
-    { id: 'ask', label: 'Помощник', icon: 'chat' },
-    { id: 'hero', label: 'Герой', icon: 'trophy' },
     { id: 'search', label: 'Поиск', icon: 'search' }
   ];
 
-  const DEFAULT_TABS = ['dashboard', 'tx', 'budget', 'goals', 'debts', 'portfolio', 'analysis'];
+  const DEFAULT_TABS = ['dashboard', 'tx', 'budget', 'goals'];
   const MIN_TABS = 2;
 
   /* какие вкладки показывать внизу и в каком порядке */
@@ -21205,7 +21325,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     budget: 'Бюджет',
     goals: 'Цели',
     debts: 'Долги',
-    awards: 'Награды',
+    awards: 'Игра',
     calendar: 'Платежи',
     ask: 'Помощник',
     hero: 'Герой',
@@ -21511,6 +21631,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       MF.savePrefs();
       render();
     },
+    'settings-tab': (el) => MF.setSettingsTab(el.dataset.id),
     'dial-toggle': () => toggleDial(),
     'dial-expense': () => {
       closeDial();
@@ -22153,7 +22274,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
             });
             render();
           }, 900);
-        } else if (v && v.isNew) {
+        } else if (v && v.isNew && (MF.state.transactions || []).length > 0) {
           const info = MF.hero.visitInfo();
           const next = info.next;
           const note = next
