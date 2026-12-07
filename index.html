@@ -5068,6 +5068,64 @@ body.dial-on::before {
 .split-preview { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); }
 .split-name { margin-bottom: 6px; }
 
+
+/* --------------------- карточка-подсказка ---------------------------- */
+.nudge-card { margin-top: 12px; border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+
+.nudge-head { display: flex; align-items: flex-start; gap: 10px; }
+
+.nudge-ico { font-size: 20px; line-height: 1; margin-top: 2px; }
+
+.nudge-title-wrap { flex: 1; min-width: 0; }
+
+.nudge-title { font-size: 14px; font-weight: 720; }
+.nudge-text { font-size: 11.5px; color: var(--text-3); margin-top: 2px; line-height: 1.4; }
+
+.nudge-close {
+  background: none;
+  border: 0;
+  color: var(--text-3);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 2px 4px;
+  flex: none;
+}
+
+.invite-text {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px dashed var(--line-strong);
+  background: var(--surface-2);
+  font-size: 12.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+
+/* --------------------- выбор «зачем» --------------------------------- */
+.intent-grid { display: grid; gap: 8px; margin-top: 12px; }
+
+.intent-card {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  grid-template-areas: "ico title" "ico text";
+  gap: 2px 10px;
+  align-items: center;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.intent-card:active { border-color: var(--accent); }
+.intent-ico { grid-area: ico; font-size: 22px; text-align: center; }
+.intent-title { grid-area: title; font-size: 14px; font-weight: 700; }
+.intent-text { grid-area: text; font-size: 11px; color: var(--text-3); }
+
 </style>
     <style>
 /* ===================== СТИЛИ ИНТЕРФЕЙСА ================================
@@ -6404,6 +6462,10 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     mode: 'full',
     settingsTab: 'main',
     autoTheme: false,
+    intent: '',
+    nudgeSkip: {},
+    scoreLog: [],
+    partnerInvited: false,
     roundUp: false,
     roundStep: 50,
     roundGoal: '',
@@ -10554,6 +10616,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       (MF.mentor && MF.mentor.inviteHtml ? MF.mentor.inviteHtml() : '') +
       quickCard() +
       paydayCard() +
+      (MF.retention && MF.retention.cardHtml ? MF.retention.cardHtml() : '') +
       (MF.remind && MF.remind.cardHtml ? MF.remind.cardHtml() : '') +
       `${heroMiniCard()}` +
       `<div class="stat-grid">` +
@@ -12414,6 +12477,535 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       saved: Math.max(0, base.interest - plan.interest),
       sooner: Math.max(0, base.months - plan.months)
     };
+  };
+})(window.MF);
+
+</script>
+    <script>
+/* js/retention.js */
+/* =========================================================================
+   MoneyFlow — удержание: серия записей, подсказки, итоги, приглашение
+   Одна карточка на Обзоре вместо десяти. Никакой телеметрии.
+   ========================================================================= */
+(function (MF) {
+  const RT = (MF.retention = {});
+  const UI = MF.UI;
+  const esc = UI.esc;
+
+  function iso(d) {
+    d = d || new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+
+  function shift(days) {
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    return iso(d);
+  }
+
+  function daysBetween(a, b) {
+    const A = new Date(a + 'T00:00:00').getTime();
+    const B = new Date(b + 'T00:00:00').getTime();
+    return Math.round((B - A) / 86400000);
+  }
+
+  /* --------------------------- серия записей --------------------------- */
+  function datesSet() {
+    const set = {};
+    (MF.state.transactions || []).forEach(function (t) {
+      set[String(t.date).slice(0, 10)] = true;
+    });
+    return set;
+  }
+
+  RT.records = function () {
+    const set = datesSet();
+    const today = iso();
+    let streak = 0;
+    let cursor = new Date();
+    /* если сегодня ещё не записывали — серия считается до вчера */
+    if (!set[today]) cursor.setDate(cursor.getDate() - 1);
+    for (let i = 0; i < 400; i++) {
+      const key = iso(cursor);
+      if (!set[key]) break;
+      streak++;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+
+    const sorted = Object.keys(set).sort();
+    let best = 0;
+    let run = 0;
+    let prev = null;
+    sorted.forEach(function (d) {
+      if (prev && daysBetween(prev, d) === 1) run++;
+      else run = 1;
+      best = Math.max(best, run);
+      prev = d;
+    });
+
+    const last = sorted.length ? sorted[sorted.length - 1] : null;
+    let daysLast30 = 0;
+    for (let i = 0; i < 30; i++) {
+      if (set[shift(-i)]) daysLast30++;
+    }
+
+    return {
+      streak: streak,
+      best: Math.max(best, streak),
+      today: !!set[today],
+      last: last,
+      sinceLast: last ? daysBetween(last, today) : null,
+      daysLast30: daysLast30
+    };
+  };
+
+  /* награды за серию записей */
+  const MILESTONES = [
+    { days: 3, gold: 20 },
+    { days: 7, gold: 45 },
+    { days: 14, gold: 80 },
+    { days: 30, gold: 150 },
+    { days: 60, gold: 260 },
+    { days: 100, gold: 400 }
+  ];
+
+  RT.checkMilestones = function () {
+    const r = RT.records();
+    const h = MF.state.hero;
+    if (!h) return null;
+    if (!Array.isArray(h.recClaimed)) h.recClaimed = [];
+
+    const hit = MILESTONES.filter(function (m) {
+      return r.streak >= m.days && h.recClaimed.indexOf(m.days) < 0;
+    }).pop();
+    if (!hit) return null;
+
+    h.recClaimed.push(hit.days);
+    h.bonusGold = (Number(h.bonusGold) || 0) + hit.gold;
+    MF.save();
+    return hit;
+  };
+
+  /* --------------------- история скора по месяцам ---------------------- */
+  RT.snapshotScore = function () {
+    const month = MF.monthKey ? MF.monthKey(MF.todayISO()) : String(MF.todayISO()).slice(0, 7);
+    const log = Array.isArray(MF.prefs.scoreLog) ? MF.prefs.scoreLog : [];
+    const last = log[log.length - 1];
+
+    if (last && last.month === month) return last;
+
+    let score = 0;
+    try {
+      score = MF.score.calc().total;
+    } catch (e) {
+      return null;
+    }
+
+    log.push({ month: month, score: score });
+    MF.prefs.scoreLog = log.slice(-24);
+    MF.savePrefs();
+    return { month: month, score: score };
+  };
+
+  RT.scoreDelta = function () {
+    const log = Array.isArray(MF.prefs.scoreLog) ? MF.prefs.scoreLog : [];
+    if (log.length < 2) return null;
+    const prev = log[log.length - 2];
+    const cur = log[log.length - 1];
+    return { prev: prev, cur: cur, delta: cur.score - prev.score };
+  };
+
+  /* ------------------------- выбор подсказки --------------------------- */
+  function skipped(id) {
+    const s = MF.prefs.nudgeSkip || {};
+    return s[id] === iso();
+  }
+
+  RT.dismiss = function (id) {
+    MF.prefs.nudgeSkip = Object.assign({}, MF.prefs.nudgeSkip || {}, { [id]: iso() });
+    MF.savePrefs();
+    if (MF.App && MF.App.render) MF.App.render({ quick: true });
+  };
+
+  function topCategory() {
+    const key = MF.currentMonth();
+    const s = MF.summary(key);
+    let best = null;
+    Object.keys(s.byCategory || {}).forEach(function (id) {
+      const sum = s.byCategory[id];
+      if (!best || sum > best.sum) best = { id: id, sum: sum };
+    });
+    return best;
+  }
+
+  function firstTxDate() {
+    const list = (MF.state.transactions || []).map(function (t) {
+      return String(t.date).slice(0, 10);
+    });
+    return list.length ? list.sort()[0] : null;
+  }
+
+  RT.pick = function () {
+    const r = RT.records();
+    const today = new Date();
+    const dayOfMonth = today.getDate();
+    const weekday = today.getDay();
+    const first = firstTxDate();
+    const dataDays = first ? daysBetween(first, iso()) : 0;
+
+    /* 12. вернулся после пропуска */
+    if (r.sinceLast != null && r.sinceLast >= 3 && !skipped('gap')) {
+      return {
+        id: 'gap',
+        icon: '👋',
+        title: 'С возвращением',
+        text: 'Не записывали ' + r.sinceLast + ' ' + MF.plural(r.sinceLast, 'день', 'дня', 'дней') + '. Начните с одной траты.',
+        action: 'nudge-add',
+        actionLabel: 'Записать трату'
+      };
+    }
+
+    /* 3. умный триггер забывания */
+    if (r.sinceLast != null && r.sinceLast === 2 && !skipped('forgot')) {
+      const top = topCategory();
+      const cat = top ? MF.cat(top.id) : null;
+      return {
+        id: 'forgot',
+        icon: '🔔',
+        title: 'Два дня без записей',
+        text: cat
+          ? 'Больше всего уходит на «' + cat.name + '». Запишите последнюю трату — это 10 секунд.'
+          : 'Запишите последнюю трату, чтобы не потерять картину месяца.',
+        action: 'nudge-add',
+        actionLabel: 'Записать',
+        categoryId: top ? top.id : null
+      };
+    }
+
+    /* 7. итоги месяца */
+    if (dayOfMonth <= 3 && !skipped('monthly')) {
+      const d = RT.scoreDelta();
+      if (d) {
+        return {
+          id: 'monthly',
+          icon: '📆',
+          title: 'Итоги месяца',
+          text:
+            'Скор: ' + d.cur.score + ' из 100' +
+            (d.delta !== 0 ? ' (' + (d.delta > 0 ? '+' : '') + d.delta + ' к прошлому)' : ' — без изменений') +
+            '. Посмотрите, что изменилось.',
+          action: 'nudge-score',
+          actionLabel: 'Открыть анализ'
+        };
+      }
+    }
+
+    /* 6. воскресный итог */
+    if ((weekday === 0 || weekday === 1) && r.daysLast30 > 0 && !skipped('weekly')) {
+      return {
+        id: 'weekly',
+        icon: '🗓',
+        title: 'Итоги недели',
+        text: 'Соберите неделю в картинку — видно расходы и топ категорий.',
+        action: 'nudge-week',
+        actionLabel: 'Показать'
+      };
+    }
+
+    /* 9. напоминание о копии */
+    if (dataDays >= 30 && !MF.prefs.lastBackup && !skipped('backup')) {
+      return {
+        id: 'backup',
+        icon: '💾',
+        title: 'Данные копятся ' + dataDays + ' дней',
+        text: 'Сделайте резервную копию: если почистить браузер, история пропадёт.',
+        action: 'nudge-backup',
+        actionLabel: 'Скачать копию'
+      };
+    }
+
+    /* 10. приглашение партнёра */
+    if (dataDays >= 14 && !MF.prefs.partnerInvited && !skipped('partner')) {
+      return {
+        id: 'partner',
+        icon: '👥',
+        title: 'Вести бюджет вдвоём',
+        text: 'Отправьте партнёру ссылку — общий бюджет через обмен копиями, без сервера.',
+        action: 'nudge-partner',
+        actionLabel: 'Пригласить'
+      };
+    }
+
+    return null;
+  };
+
+  /* --------------------------- карточка -------------------------------- */
+  RT.cardHtml = function () {
+    const n = RT.pick();
+    if (!n) return '';
+
+    return (
+      '<div class="card nudge-card" data-nudge="' + n.id + '">' +
+      '<div class="nudge-head">' +
+      '<span class="nudge-ico">' + n.icon + '</span>' +
+      '<div class="nudge-title-wrap"><div class="nudge-title">' + esc(n.title) + '</div>' +
+      '<div class="nudge-text">' + esc(n.text) + '</div></div>' +
+      '<button class="nudge-close" data-action="nudge-skip" data-id="' + n.id + '" aria-label="Скрыть">✕</button>' +
+      '</div>' +
+      '<button class="btn btn-ghost btn-sm" data-action="' + n.action + '"' +
+      (n.categoryId ? ' data-cat="' + n.categoryId + '"' : '') +
+      ' style="margin-top:10px">' + esc(n.actionLabel) + '</button>' +
+      '</div>'
+    );
+  };
+
+  /* ----------------------- действия подсказок -------------------------- */
+  RT.addExpense = function (catId) {
+    if (MF.App.actions && MF.App.actions['dial-expense']) {
+      MF.forms.openTx(null, 'expense', catId ? { categoryId: catId } : {});
+    }
+  };
+
+  RT.openScore = function () {
+    MF.prefs.analysisTab = 'charts';
+    MF.savePrefs();
+    MF.App.go('analysis');
+    MF.App.render();
+  };
+
+  RT.openWeek = function () {
+    if (MF.weekly) MF.weekly.preview();
+  };
+
+  RT.backup = function () {
+    if (MF.App.actions && MF.App.actions['export-json']) MF.App.actions['export-json']();
+  };
+
+  RT.invitePartner = function () {
+    const url = 'https://majorusss.github.io/moneyflow/';
+    const text =
+      'Привет! Ведём бюджет вместе в MoneyFlow — работает без интернета, данные на телефоне. ' +
+      'Открой ' + url + ' и скинь мне копию из Настройки → Данные → Скачать копию.';
+
+    UI.sheet({
+      title: '👥 Пригласить партнёра',
+      subtitle: 'общий бюджет без сервера',
+      body:
+        '<p class="tiny" style="line-height:1.55">1. Отправьте сообщение ниже.<br>' +
+        '2. Партнёр установит приложение и пришлёт вам копию.<br>' +
+        '3. Вы загрузите её: Настройки → Данные → Семейный режим → Присоединиться.</p>' +
+        '<div class="invite-text" id="inviteText">' + esc(text) + '</div>',
+      footer:
+        '<button class="btn btn-ghost" data-action="invite-copy">Скопировать</button>' +
+        '<button class="btn btn-primary" data-action="invite-send">Отправить</button>',
+      wide: true
+    });
+
+    MF.prefs.partnerInvited = true;
+    MF.savePrefs();
+  };
+
+  RT.copyInvite = function () {
+    const el = document.getElementById('inviteText');
+    const text = el ? el.innerText : '';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        UI.toast('Текст скопирован', 'good');
+      }).catch(function () {
+        UI.toast('Не удалось скопировать', 'bad');
+      });
+    } else {
+      UI.toast('Скопируйте текст вручную', '');
+    }
+  };
+
+  RT.sendInvite = function () {
+    const el = document.getElementById('inviteText');
+    const text = el ? el.innerText : '';
+    if (navigator.share) {
+      navigator.share({ text: text }).catch(function () {});
+    } else {
+      RT.copyInvite();
+    }
+  };
+
+  /* --------------------- онбординг: зачем пришли ----------------------- */
+  const INTENT_PRESET = {
+    debts: { show: ['debts'], hide: [] },
+    payday: { show: ['payday', 'safe'], hide: [] },
+    goals: { show: ['goals'], hide: ['smart', 'analytics'] },
+    control: { show: ['stats', 'analytics'], hide: ['debts'] }
+  };
+
+  RT.setIntent = function (id) {
+    const preset = INTENT_PRESET[id];
+    MF.prefs.intent = preset ? id : '';
+    MF.savePrefs();
+
+    if (preset) {
+      const hidden = new Set(MF.prefs.dashHidden || []);
+      preset.show.forEach(function (k) {
+        hidden.delete(k);
+      });
+      preset.hide.forEach(function (k) {
+        hidden.add(k);
+      });
+      MF.prefs.dashHidden = Array.from(hidden);
+      MF.prefs.mode = 'full';
+      MF.savePrefs();
+    }
+
+    UI.closeSheet();
+    const names = { debts: 'долги', payday: 'до зарплаты', goals: 'цели', control: 'контроль' };
+    if (preset) UI.toast('Обзор настроен под «' + names[id] + '»', 'good');
+    if (MF.first && MF.first.openOnboarding) MF.first.openOnboarding(1);
+  };
+
+  /* --------------------- приём данных из других приложений ------------- */
+  const SH = (MF.shareIn = {});
+
+  SH.read = function () {
+    if (!window.caches) return;
+    caches
+      .open('mf-share')
+      .then(function (cache) {
+        return cache.match('mf-share-payload');
+      })
+      .then(function (res) {
+        if (!res) return null;
+        return res.json().then(function (data) {
+          return caches.open('mf-share').then(function (cache) {
+            cache.delete('mf-share-payload');
+            return data;
+          });
+        });
+      })
+      .then(function (data) {
+        if (!data) return;
+        SH.handle(data.text || '', data.file || '');
+      })
+      .catch(function () {});
+  };
+
+  SH.handle = function (text, file) {
+    const csv = String(file || '');
+    const raw = String(text || '');
+
+    /* 1. прислали CSV-выписку */
+    if (csv && MF.csv && MF.csv.parseRows) {
+      const rows = MF.csv.parseRows(csv);
+      if (rows && rows.length) {
+        SH.importRows(rows);
+        return;
+      }
+    }
+
+    /* 2. прислали текст с суммой: «Покупка 1 234 ₽ Пятёрочка» */
+    const parsed = SH.parseAmountLine(raw);
+    if (parsed) {
+      UI.sheet({
+        title: 'Записать из сообщения',
+        subtitle: parsed.note || 'покупка',
+        body:
+          '<div class="extra-box">' +
+          '<div class="extra-row"><span>Сумма</span><b>' + MF.money(parsed.amount) + '</b></div>' +
+          (parsed.note ? '<div class="extra-row"><span>Описание</span><b>' + esc(parsed.note) + '</b></div>' : '') +
+          '</div>' +
+          '<p class="tiny" style="margin-top:10px">Категория подставится по правилам.</p>',
+        footer:
+          '<button class="btn btn-ghost" data-action="sheet-close">Отмена</button>' +
+          '<button class="btn btn-primary" data-action="shared-add">Записать</button>',
+        wide: true
+      });
+      SH.pending = parsed;
+      return;
+    }
+
+    /* 3. просто текст — показать и предложить импорт */
+    UI.sheet({
+      title: 'Поделились текстом',
+      subtitle: 'можно записать как трату',
+      body: '<div class="invite-text">' + esc(raw.slice(0, 600) || 'пустое сообщение') + '</div>',
+      footer:
+        '<button class="btn btn-ghost" data-action="sheet-close">Закрыть</button>' +
+        '<button class="btn btn-primary" data-action="shared-add">Записать трату</button>',
+      wide: true
+    });
+  };
+
+  /* «Покупка 1 234,50 ₽ PYATEROCHKA» → сумма и описание */
+  SH.parseAmountLine = function (raw) {
+    const text = String(raw || '').replace(/\u00A0/g, ' ');
+    const m = text.match(/(\d{1,3}(?:[\s.]\d{3})*(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:₽|руб|р\.|rub)/i);
+    if (!m) return null;
+    const amount = MF.parseAmount(m[1]);
+    if (!amount) return null;
+
+    let note = text.replace(m[0], ' ').replace(/\s+/g, ' ').trim();
+    note = note.replace(/^(покупка|оплата|списание|перевод|payment)[:\s-]*/i, '').trim();
+    return { amount: amount, note: note.slice(0, 80) };
+  };
+
+  SH.addPending = function () {
+    const p = SH.pending;
+    SH.pending = null;
+    UI.closeSheet();
+    if (!p) return;
+    const cat = MF.rules && MF.rules.suggest ? MF.rules.suggest(p.note) : '';
+    const acc = MF.state.accounts[0];
+    MF.addTx({
+      type: 'expense',
+      amount: p.amount,
+      categoryId: cat || (MF.state.categories.find(function (c) {
+        return c.kind === 'expense';
+      }) || {}).id,
+      accountId: acc && acc.id,
+      date: MF.todayISO(),
+      note: p.note
+    });
+    UI.toast('Записано ' + MF.money(p.amount, { short: true }), 'good');
+    MF.App.render();
+  };
+
+  SH.importRows = function (rows) {
+    if (!MF.csv) return;
+    MF.csv.pending = { rows: rows };
+    UI.sheet({
+      title: 'Импорт из сообщения',
+      subtitle: rows.length + ' строк',
+      body:
+        '<div class="hint-row">Распознано <b>' + rows.length + '</b> строк. ' +
+        'Категории подставим по правилам.</div>' +
+        '<p class="tiny">Дубликаты будут пропущены автоматически.</p>',
+      footer:
+        '<button class="btn btn-ghost" data-action="sheet-close">Отмена</button>' +
+        '<button class="btn btn-primary" data-action="csv-save">Импортировать</button>',
+      wide: true
+    });
+  };
+
+  /* ------------------------- запуск раз в день ------------------------- */
+  RT.boot = function () {
+    /* 8. челлендж месяца стартует сам */
+    try {
+      if (MF.challenge && MF.challenge.ensure) MF.challenge.ensure();
+    } catch (e) {}
+
+    /* скор в историю месяцев */
+    try {
+      RT.snapshotScore();
+    } catch (e) {}
+
+    /* награда за серию записей */
+    let hit = null;
+    try {
+      hit = RT.checkMilestones();
+    } catch (e) {}
+    if (hit) {
+      setTimeout(function () {
+        UI.toast('🔥 ' + hit.days + ' дней с записями — +' + hit.gold + ' 🪙', 'good');
+      }, 900);
+    }
   };
 })(window.MF);
 
@@ -17118,7 +17710,9 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     return (
       '<div class="card habit-card">' +
       '<div class="card-head"><span class="card-title">📅 Карта привычки</span>' +
-      '<span class="card-link">' + h.share + '% дней с записями</span></div>' +
+      '<span class="card-link">' +
+      (MF.retention ? (function () { var r = MF.retention.records(); return r.streak + ' дн. подряд · ' + r.daysLast30 + ' из 30'; })() : h.share + '% дней с записями') +
+      '</span></div>' +
       '<div class="habit-grid">' + rows.join('') + '</div>' +
       '<div class="habit-legend">' +
       '<span class="tiny">12 недель · ' + h.total + ' ' + MF.plural(h.total, 'операция', 'операции', 'операций') + '</span>' +
@@ -17675,7 +18269,40 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
   };
   /* ------------------------- онбординг --------------------------------- */
   F.openOnboarding = function (step) {
-    step = step || 1;
+    /* первый экран — зачем человек здесь */
+    if (MF.prefs.intent && !step) step = 1;
+    step = step || 0;
+
+    if (step === 0) {
+      const options = [
+        { id: 'debts', icon: '🏦', title: 'Выбраться из долгов', text: 'кредиты и платежи' },
+        { id: 'payday', icon: '📅', title: 'Дожить до зарплаты', text: 'видеть, сколько можно тратить' },
+        { id: 'goals', icon: '🎯', title: 'Накопить на цель', text: 'отпуск, техника, подушка' },
+        { id: 'control', icon: '📊', title: 'Просто контролировать', text: 'куда уходят деньги' }
+      ];
+
+      UI.sheet({
+        title: 'Зачем вы здесь?',
+        subtitle: 'подстроим Обзор под вашу задачу',
+        body:
+          '<div class="onboard-hero">🎯</div>' +
+          '<div class="intent-grid">' +
+          options
+            .map(
+              (o) =>
+                '<button type="button" class="intent-card" data-action="ob-intent" data-id="' + o.id + '">' +
+                '<span class="intent-ico">' + o.icon + '</span>' +
+                '<span class="intent-title">' + o.title + '</span>' +
+                '<span class="intent-text">' + o.text + '</span></button>'
+            )
+            .join('') +
+          '</div>',
+        footer:
+          '<button class="btn btn-ghost" data-action="ob-skip">Пропустить</button>',
+        wide: true
+      });
+      return;
+    }
 
     if (step === 1) {
       UI.sheet({
@@ -21554,6 +22181,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     { id: 'remind', name: 'Скоро списания' },
     { id: 'quick', name: 'Быстрая запись' },
     { id: 'mentor', name: 'Знакомство с Фином' },
+    { id: 'nudge', name: 'Подсказки' },
     { id: 'budget', name: 'Бюджет и счета' },
     { id: 'goals', name: 'Цели' },
     { id: 'smart', name: 'Умный расчёт' },
@@ -21629,6 +22257,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     if (cls.indexOf('remind-card') >= 0) return 'remind';
     if (cls.indexOf('quick-card') >= 0) return 'quick';
     if (cls.indexOf('mentor-invite') >= 0) return 'mentor';
+    if (cls.indexOf('nudge-card') >= 0) return 'nudge';
     if (cls.indexOf('challenge-card') >= 0) return 'challenge';
     if (cls.indexOf('goal-scroll') >= 0) return 'goals';
     if (cls.indexOf('sec-head') >= 0) return 'goals';
@@ -22433,6 +23062,16 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       if (MF.App && MF.App.render) MF.App.render({ quick: true });
       MF.UI.toast(MF.prefs.autoTheme ? 'Тема меняется по времени суток' : 'Тема фиксированная', '');
     },
+    'shared-add': () => MF.shareIn.addPending(),
+    'nudge-skip': (el) => MF.retention.dismiss(el.dataset.id),
+    'nudge-add': (el) => MF.retention.addExpense(el.dataset.cat),
+    'nudge-score': () => MF.retention.openScore(),
+    'nudge-week': () => MF.retention.openWeek(),
+    'nudge-backup': () => MF.retention.backup(),
+    'nudge-partner': () => MF.retention.invitePartner(),
+    'invite-copy': () => MF.retention.copyInvite(),
+    'invite-send': () => MF.retention.sendInvite(),
+    'ob-intent': (el) => MF.retention.setIntent ? MF.retention.setIntent(el.dataset.id) : null,
     'settings-tab': (el) => MF.setSettingsTab(el.dataset.id),
     'dial-toggle': () => toggleDial(),
     'dial-expense': () => {
@@ -23058,6 +23697,24 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
   );
 
   /* -------------------------------- запуск ------------------------------- */
+  /* данные, которыми с нами поделились (share target) */
+  function sharedFromUrl() {
+    let shared = false;
+    try {
+      shared = new URLSearchParams(location.search || '').get('shared') === '1';
+    } catch (e) {}
+    if (!shared) return;
+
+    try {
+      const clean = location.pathname + (location.hash || '');
+      history.replaceState(null, '', clean);
+    } catch (e) {}
+
+    setTimeout(function () {
+      if (MF.shareIn && MF.shareIn.read) MF.shareIn.read();
+    }, 300);
+  }
+
   /* ярлыки приложения: ?quick=expense|income|goal, ?ask=1 */
   function quickFromUrl() {
     let params;
@@ -23090,6 +23747,8 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
   function boot() {
     App.actions = actions;
     quickFromUrl();
+    sharedFromUrl();
+    if (MF.retention && MF.retention.boot) MF.retention.boot();
     MF.load();
     MF.loadPrefs();
 
