@@ -4968,6 +4968,106 @@ body.dial-on::before {
 
 .wl-sep { opacity: .5; padding: 0 2px; }
 
+/* --------------------- «что если» по кредиту ------------------------- */
+.extra-box { padding: 4px 0; }
+
+.extra-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 7px 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.extra-row b { color: var(--text); font-size: 14px; }
+.extra-sep { height: 1px; background: var(--line); margin: 6px 0; }
+
+.extra-good b { color: var(--green); }
+
+
+/* --------------------- карта привычки -------------------------------- */
+.habit-card { margin-top: 12px; }
+
+.habit-grid {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 4px 0 2px;
+}
+
+.habit-week { display: flex; flex-direction: column; gap: 4px; }
+
+.habit-cell {
+  width: 13px;
+  height: 13px;
+  border-radius: 4px;
+  background: var(--surface-3);
+  display: inline-block;
+}
+
+.habit-cell.lvl0 { background: color-mix(in srgb, var(--surface-3) 90%, transparent); }
+.habit-cell.lvl1 { background: color-mix(in srgb, var(--green) 35%, transparent); }
+.habit-cell.lvl2 { background: color-mix(in srgb, var(--green) 65%, transparent); }
+.habit-cell.lvl3 { background: var(--green); }
+
+.habit-legend {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.habit-scale { display: inline-flex; gap: 3px; align-items: center; }
+.habit-scale .habit-cell { width: 10px; height: 10px; border-radius: 3px; }
+
+
+/* --------------------- финансовый скор ------------------------------- */
+.score-card { margin-bottom: 12px; }
+
+.score-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+
+.score-ring {
+  flex: 0 0 74px;
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  background:
+    conic-gradient(var(--accent) calc(var(--p) * 1%), var(--surface-3) 0);
+  position: relative;
+}
+
+.score-ring::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.score-ring b { position: relative; z-index: 1; font-size: 21px; line-height: 1; }
+.score-ring span { position: relative; z-index: 1; display: block; font-size: 8.5px; color: var(--text-3); }
+
+.score-title-wrap { flex: 1; min-width: 0; }
+.score-level { font-size: 16px; font-weight: 750; }
+.score-hint { font-size: 11.5px; color: var(--text-3); margin-top: 3px; line-height: 1.4; }
+
+.score-parts { display: grid; gap: 8px; }
+.score-part-top { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-2); margin-bottom: 3px; }
+.score-part-top b { color: var(--text); }
+
+/* --------------------- долговая лавина -------------------------------- */
+.avalanche-card { margin: 12px 0; border-color: color-mix(in srgb, var(--amber) 40%, transparent); }
+.avalanche-foot { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; }
+.avalanche-save { font-size: 13px; font-weight: 700; color: var(--green); }
+
+/* --------------------- разделить счёт -------------------------------- */
+.split-preview { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); }
+.split-name { margin-bottom: 6px; }
+
 </style>
     <style>
 /* ===================== СТИЛИ ИНТЕРФЕЙСА ================================
@@ -6303,6 +6403,10 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     hideEmpty: false,
     mode: 'full',
     settingsTab: 'main',
+    autoTheme: false,
+    roundUp: false,
+    roundStep: 50,
+    roundGoal: '',
     collapsed: [],
     onboarded: false,
     pin: '',
@@ -6556,10 +6660,45 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     return moved;
   }
 
+  /* копилка «сдачи»: округляем трату и разницу кладём в цель */
+  function applyRoundUp(tx) {
+    if (!tx || tx.type !== 'expense') return 0;
+    if (MF.prefs.roundUp !== true) return 0;
+
+    const goalId = String(MF.prefs.roundGoal || '');
+    const goal = (state.goals || []).find((g) => g.id === goalId);
+    if (!goal) return 0;
+
+    const step = Number(MF.prefs.roundStep) === 100 ? 100 : 50;
+    const amount = Math.abs(Number(tx.amount) || 0);
+    if (amount <= 0) return 0;
+
+    /* если трата уже круглая — сдачи нет */
+    const rest = amount % step;
+    if (rest === 0) return 0;
+    let part = Math.round((step - rest) * 100) / 100;
+    if (part < 1) return 0;
+
+    const target = Number(goal.target) || 0;
+    const saved = goalSaved(goal);
+    if (target > 0) part = Math.min(part, Math.max(0, target - saved));
+    if (part <= 0) return 0;
+
+    goal.contributions = goal.contributions || [];
+    goal.contributions.push({
+      id: uid('g'),
+      amount: part,
+      at: todayISO(),
+      note: 'сдача с ' + Math.round(amount),
+      auto: true
+    });
+    return part;
+  }
+
   function addTx(tx) {
     const item = normalizeTx(tx);
     state.transactions.push(item);
-    const moved = applyGoalAuto(item);
+    const moved = applyGoalAuto(item) + applyRoundUp(item);
     save();
     if (moved > 0 && MF.App && MF.App.render) {
       try {
@@ -10246,6 +10385,41 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     );
   }
 
+  /* финансовый скор: одна карточка на экране «Анализ» */
+  function scoreCard() {
+    if (!MF.score) return '';
+    let sc = null;
+    try {
+      sc = MF.score.calc();
+    } catch (e) {
+      return '';
+    }
+    if (!sc) return '';
+
+    const parts = sc.parts
+      .map(function (p) {
+        const pct = Math.round((p.score / p.max) * 100);
+        return (
+          '<div class="score-part">' +
+          '<div class="score-part-top"><span>' + esc(p.name) + '</span><b>' + esc(p.value) + '</b></div>' +
+          UI.progress(pct, pct > 66 ? 'var(--green)' : pct > 33 ? 'var(--amber)' : 'var(--red)') +
+          '</div>'
+        );
+      })
+      .join('');
+
+    return (
+      '<div class="card score-card">' +
+      '<div class="score-head">' +
+      '<div class="score-ring" style="--p:' + sc.total + '"><b>' + sc.total + '</b><span>из 100</span></div>' +
+      '<div class="score-title-wrap"><div class="score-level">' + sc.level.icon + ' ' + esc(sc.level.name) + '</div>' +
+      '<div class="score-hint">' + esc(sc.level.hint) + '</div></div>' +
+      '</div>' +
+      '<div class="score-parts">' + parts + '</div>' +
+      '</div>'
+    );
+  }
+
   S.dashboard = function () {
     /* приветствие показываем только на самом первом запуске.
        Если человек уже нажал «Пропустить» — показываем обычный Обзор. */
@@ -11611,6 +11785,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
   S.analysis = function () {
     const tab = MF.prefs.analysisTab === 'advice' ? 'advice' : MF.prefs.analysisTab === 'spending' ? 'spending' : 'charts';
     const seg =
+      scoreCard() +
       `<div class="seg seg-3">` +
       `<button class="${tab === 'charts' ? 'active' : ''}" data-action="analysis-tab" data-tab="charts">Структура</button>` +
       `<button class="${tab === 'spending' ? 'active' : ''}" data-action="analysis-tab" data-tab="spending">Траты</button>` +
@@ -11732,6 +11907,42 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       .join('');
   }
 
+  /* копилка сдачи */
+  function roundUpBlock() {
+    const goals = (MF.state.goals || []).filter((g) => {
+      const target = Number(g.target) || 0;
+      return target <= 0 || MF.goalSaved(g) < target;
+    });
+    const on = MF.prefs.roundUp === true;
+
+    return (
+      '<div class="sec-head"><h2 class="sec-title">Копилка сдачи</h2></div>' +
+      '<div class="card">' +
+      '<button type="button" class="switch-row" data-action="round-toggle">' +
+      '<span>Округлять траты и копить разницу</span><span class="switch ' + (on ? 'on' : '') + '"><i></i></span></button>' +
+      '<div class="tiny" style="margin-top:6px">Купили на 340 ₽ — 60 ₽ уходят в цель. Незаметное накопление.</div>' +
+      '<div class="field" style="margin-top:10px"><span class="field-label">Округлять до</span>' +
+      '<div class="seg seg-2" style="margin:0">' +
+      '<button class="' + (Number(MF.prefs.roundStep) !== 100 ? 'active' : '') + '" data-action="round-step" data-id="50">50 ₽</button>' +
+      '<button class="' + (Number(MF.prefs.roundStep) === 100 ? 'active' : '') + '" data-action="round-step" data-id="100">100 ₽</button>' +
+      '</div></div>' +
+      '<div class="field" style="margin-bottom:0"><span class="field-label">Куда копить</span>' +
+      (goals.length
+        ? '<select class="input" data-action="round-goal">' +
+          '<option value="">— выберите цель —</option>' +
+          goals
+            .map(
+              (g) =>
+                '<option value="' + g.id + '"' + (MF.prefs.roundGoal === g.id ? ' selected' : '') + '>' +
+                (g.icon || '🎯') + ' ' + esc(g.name) + '</option>'
+            )
+            .join('') +
+          '</select>'
+        : '<p class="tiny">Сначала создайте цель — тогда будет куда копить.</p>') +
+      '</div></div>'
+    );
+  }
+
   /* ---------------------------- основное ------------------------------ */
   function mainTab() {
     const balances = MF.accountBalances();
@@ -11791,7 +12002,8 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       `<button class="${MF.prefs.mode !== 'simple' ? 'active' : ''}" data-action="mode-set" data-id="full">Полный</button>` +
       `</div><div class="tiny" style="margin-top:6px">Простой оставляет баланс, «сегодня можно», бюджет и цели.</div></div>` +
       MF.settingsParts.tabsBlock() +
-            MF.settingsParts.payday() +
+            roundUpBlock() +
+      MF.settingsParts.payday() +
       MF.settingsParts.rules()
     );
   }
@@ -11836,6 +12048,10 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       `<button class="${MF.prefs.cards === 'glass' ? 'active' : ''}" data-action="cards-set" data-id="glass">Стекло</button>` +
       `<button class="${MF.prefs.cards === 'flat' ? 'active' : ''}" data-action="cards-set" data-id="flat">Плоские</button>` +
       `</div></div>` +
+      `<div class="field"><span class="field-label">Тема по времени суток</span>` +
+      `<button type="button" class="switch-row" data-action="auto-theme">` +
+      `<span>Светлая днём, тёмная вечером</span><span class="switch ${MF.prefs.autoTheme ? 'on' : ''}"><i></i></span></button>` +
+      `<div class="tiny" style="margin-top:6px">С 8:00 до 20:00 — светлая тема, иначе тёмная.</div></div>` +
       `<div class="field"><span class="field-label">Плотность</span>` +
       `<div class="seg seg-2" style="margin:0">` +
       `<button class="${MF.prefs.density !== 'compact' ? 'active' : ''}" data-action="density-set" data-id="normal">Обычная</button>` +
@@ -11986,6 +12202,341 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     MF.savePrefs();
     if (MF.App && MF.App.render) MF.App.render();
     window.scrollTo(0, 0);
+  };
+})(window.MF);
+
+</script>
+    <script>
+/* js/score.js */
+/* =========================================================================
+   MoneyFlow — финансовый скор и долговая лавина
+   Считает здоровье финансов по четырём показателям и порядок гашения.
+   ========================================================================= */
+(function (MF) {
+  const SC = (MF.score = {});
+
+  function monthKeyShift(months) {
+    const d = new Date();
+    d.setMonth(d.getMonth() + months);
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
+  }
+
+  /* средние расходы и доходы за последние 3 месяца */
+  function monthlyFlow() {
+    let income = 0;
+    let expense = 0;
+    const months = [-1, -2, -3];
+    months.forEach(function (m) {
+      const key = monthKeyShift(m);
+      const s = MF.summary(key);
+      income += s.income;
+      expense += s.expense;
+    });
+    return { income: income / months.length, expense: expense / months.length };
+  }
+
+  /* регулярность записей за 30 дней */
+  function regularity() {
+    const days = {};
+    const now = new Date(MF.todayISO() + 'T00:00:00');
+    (MF.state.transactions || []).forEach(function (t) {
+      days[String(t.date).slice(0, 10)] = true;
+    });
+    let filled = 0;
+    for (let i = 0; i < 30; i++) {
+      const d = new Date(now);
+      d.setDate(d.getDate() - i);
+      const iso = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+      if (days[iso]) filled++;
+    }
+    return Math.round((filled / 30) * 100);
+  }
+
+  SC.calc = function () {
+    const flow = monthlyFlow();
+    const totals = MF.totals();
+    const accounts = Math.max(0, totals.accounts);
+
+    /* 1. подушка: сколько месяцев расходов покрыто */
+    const reserveMonths = flow.expense > 0 ? accounts / flow.expense : 0;
+    const reserveScore = Math.min(35, Math.round((reserveMonths / 3) * 35));
+
+    /* 2. норма сбережений: доля дохода, которая остаётся */
+    const saveRate = flow.income > 0 ? (flow.income - flow.expense) / flow.income : 0;
+    const saveScore = Math.min(30, Math.round((Math.max(0, saveRate) / 0.2) * 30));
+
+    /* 3. долговая нагрузка: платежи по кредитам к доходу */
+    const loans = (MF.state.loans || []).reduce(function (sum, loan) {
+      const st = MF.debt.loanState(loan, MF.todayISO());
+      return sum + (Number(st.planned) || 0);
+    }, 0);
+    const debtLoad = flow.income > 0 ? loans / flow.income : 0;
+    const debtScore = Math.max(0, Math.min(20, Math.round((1 - debtLoad / 0.4) * 20)));
+
+    /* 4. регулярность ведения учёта */
+    const regular = regularity();
+    const regularScore = Math.round((regular / 100) * 15);
+
+    const total = Math.max(0, Math.min(100, reserveScore + saveScore + debtScore + regularScore));
+
+    const levels = [
+      { min: 0, name: 'Новичок', icon: '🌱', hint: 'Начните с регулярных записей — это уже половина дела.' },
+      { min: 40, name: 'Ученик', icon: '📘', hint: 'Есть привычка. Дальше — подушка на 1–2 месяца расходов.' },
+      { min: 60, name: 'Хозяин', icon: '🧭', hint: 'Хороший контроль. Копите подушку на 3 месяца и гасите долги.' },
+      { min: 80, name: 'Мастер', icon: '🏅', hint: 'Отличное состояние: подушка, сбережения и низкая долговая нагрузка.' }
+    ];
+    const level = levels.filter(function (l) {
+      return total >= l.min;
+    }).pop();
+
+    return {
+      total: total,
+      level: level,
+      parts: [
+        { id: 'reserve', name: 'Подушка', score: reserveScore, max: 35, value: reserveMonths.toFixed(1) + ' мес.' },
+        { id: 'save', name: 'Сбережения', score: saveScore, max: 30, value: Math.round(Math.max(0, saveRate) * 100) + '%' },
+        { id: 'debt', name: 'Долги', score: debtScore, max: 20, value: Math.round(debtLoad * 100) + '% дохода' },
+        { id: 'regular', name: 'Записи', score: regularScore, max: 15, value: regular + '% дней' }
+      ],
+      flow: flow
+    };
+  };
+
+  /* --------------------------- лавина / снежный ком ------------------- */
+  /* mode: 'avalanche' — сначала дорогой долг, 'snowball' — сначала маленький */
+  SC.strategy = function (mode) {
+    const loans = (MF.state.loans || []).filter(function (l) {
+      const st = MF.debt.loanState(l, MF.todayISO());
+      return st.balance > 0.01;
+    });
+
+    if (!loans.length) return null;
+
+    const today = MF.todayISO();
+    const states = loans.map(function (l) {
+      const st = MF.debt.loanState(l, today);
+      return {
+        id: l.id,
+        name: l.name || 'Кредит',
+        rate: Number(l.rate) || 0,
+        balance: st.balance,
+        planned: Math.max(1, st.planned || 0)
+      };
+    });
+
+    const budget = states.reduce(function (s, l) {
+      return s + l.planned;
+    }, 0);
+
+    /* базовый сценарий: платим только минимумы, излишек не используем */
+    function baseline() {
+      const items = states.map(function (l) {
+        return Object.assign({}, l);
+      });
+      let totalInterest = 0;
+      let months = 0;
+      while (items.some(function (l) {
+        return l.balance > 0.01;
+      }) && months < 720) {
+        items.forEach(function (l) {
+          if (l.balance <= 0.01) return;
+          const r = (l.balance * l.rate) / 1200;
+          const pay = Math.min(l.balance + r, l.planned);
+          l.balance = l.balance + r - pay;
+          totalInterest += r;
+        });
+        months++;
+      }
+      return { months: months, interest: totalInterest };
+    }
+
+    const base = baseline();
+
+    /* сценарий со стратегией: тот же бюджет, излишек идёт в целевой долг */
+    function run(listOrder) {
+      const items = states.map(function (l) {
+        return Object.assign({}, l);
+      });
+      let totalInterest = 0;
+      let months = 0;
+
+      while (items.some(function (l) {
+        return l.balance > 0.01;
+      }) && months < 720) {
+        let left = budget;
+
+        /* сначала проценты и минимальные платежи */
+        items.forEach(function (l) {
+          if (l.balance <= 0.01) return;
+          const r = (l.balance * l.rate) / 1200;
+          l.balance += r;
+          totalInterest += r;
+          const pay = Math.min(l.balance, Math.min(l.planned, left));
+          l.balance -= pay;
+          left -= pay;
+        });
+
+        /* остаток бюджета — в целевой долг по порядку */
+        listOrder.forEach(function (id) {
+          if (left <= 1) return;
+          const l = items.find(function (x) {
+            return x.id === id;
+          });
+          if (!l || l.balance <= 0.01) return;
+          const pay = Math.min(l.balance, left);
+          l.balance -= pay;
+          left -= pay;
+        });
+
+        months++;
+      }
+
+      return { months: months, interest: totalInterest };
+    }
+
+    const sorted = states.slice().sort(function (a, b) {
+      if (mode === 'snowball') return a.balance - b.balance;
+      return b.rate - a.rate || b.balance - a.balance;
+    });
+
+    const plan = run(sorted.map(function (l) {
+      return l.id;
+    }));
+
+    return {
+      mode: mode === 'snowball' ? 'snowball' : 'avalanche',
+      order: sorted,
+      budget: budget,
+      months: plan.months,
+      interest: plan.interest,
+      baseMonths: base.months,
+      baseInterest: base.interest,
+      saved: Math.max(0, base.interest - plan.interest),
+      sooner: Math.max(0, base.months - plan.months)
+    };
+  };
+})(window.MF);
+
+</script>
+    <script>
+/* js/split.js */
+/* =========================================================================
+   MoneyFlow — разделить счёт
+   Трата делится на несколько человек, остальные доли становятся долгами.
+   ========================================================================= */
+(function (MF) {
+  const SP = (MF.split = {});
+  const UI = MF.UI;
+  const esc = UI.esc;
+
+  SP.open = function (txId) {
+    const tx = (MF.state.transactions || []).find(function (t) {
+      return t.id === txId;
+    });
+    if (!tx) return;
+
+    const total = Math.abs(Number(tx.amount) || 0);
+    if (!total) {
+      UI.toast('Сумма операции — ноль', 'bad');
+      return;
+    }
+
+    const cat = MF.cat(tx.categoryId);
+
+    UI.sheet({
+      title: 'Разделить счёт',
+      subtitle: (cat.icon || '') + ' ' + MF.money(total) + ' · ' + (tx.note || 'без описания'),
+      body:
+        '<div class="field"><label for="splitCount">На сколько человек</label>' +
+        '<input id="splitCount" class="input" inputmode="numeric" value="2" min="2" max="10"></div>' +
+        '<div id="splitNames"></div>' +
+        '<p class="tiny" style="margin-top:10px">Ваша доля остаётся в трате, остальные становятся долгами: ' +
+        'они будут должны вам.</p>' +
+        '<div id="splitPreview" class="split-preview"></div>',
+      footer:
+        '<button class="btn btn-ghost" data-action="sheet-close">Отмена</button>' +
+        '<button class="btn btn-primary" data-action="split-apply" data-id="' + tx.id + '">Разделить</button>',
+      wide: true
+    });
+
+    SP.txId = tx.id;
+    setTimeout(function () {
+      SP.renderNames(2);
+      const count = document.getElementById('splitCount');
+      if (count) {
+        count.addEventListener('input', function () {
+          const n = Math.max(2, Math.min(10, Math.round(MF.parseAmount(count.value) || 2)));
+          SP.renderNames(n);
+        });
+      }
+    }, 60);
+  };
+
+  SP.renderNames = function (count) {
+    const box = document.getElementById('splitNames');
+    if (!box) return;
+    const n = Math.max(2, Math.min(10, count || 2));
+    let html = '<div class="field"><span class="field-label">Кто участвовал</span>';
+    for (let i = 0; i < n; i++) {
+      html +=
+        '<input class="input split-name" data-i="' + i + '" maxlength="20" placeholder="Человек ' + (i + 1) + '"' +
+        ' style="margin-bottom:6px">';
+    }
+    html += '</div>';
+    box.innerHTML = html;
+
+    const preview = document.getElementById('splitPreview');
+    if (preview) {
+      const tx = (MF.state.transactions || []).find(function (t) {
+        return t.id === SP.txId;
+      });
+      const total = tx ? Math.abs(Number(tx.amount) || 0) : 0;
+      const share = Math.round((total / n) * 100) / 100;
+      preview.innerHTML =
+        '<div class="extra-row"><span>Доля каждого</span><b>' + MF.money(share, { short: true }) + '</b></div>' +
+        '<div class="extra-row"><span>Вам вернут</span><b>' + MF.money(share * (n - 1), { short: true }) + '</b></div>';
+    }
+  };
+
+  SP.apply = function () {
+    const tx = (MF.state.transactions || []).find(function (t) {
+      return t.id === SP.txId;
+    });
+    if (!tx) return;
+
+    const names = Array.prototype.map.call(document.querySelectorAll('.split-name'), function (input) {
+      return String(input.value || '').trim();
+    });
+    if (names.length < 2) {
+      UI.toast('Нужно хотя бы два человека', 'bad');
+      return;
+    }
+
+    const total = Math.abs(Number(tx.amount) || 0);
+    const share = Math.round((total / names.length) * 100) / 100;
+    const due = MF.payday ? MF.payday.shift(MF.todayISO(), 14) : MF.todayISO();
+
+    let created = 0;
+    MF.batch && MF.batch(function () {});
+    names.forEach(function (name, i) {
+      /* первая доля — ваша, остальные становятся долгами */
+      if (i === 0) return;
+      MF.addDebt({
+        person: name || 'Человек ' + (i + 1),
+        direction: 'in',
+        amount: share,
+        rate: 0,
+        date: MF.todayISO(),
+        dueDate: due,
+        note: 'Доля за: ' + (tx.note || 'покупка')
+      });
+      created++;
+    });
+
+    UI.closeSheet();
+    UI.toast('Создано долгов: ' + created + ' по ' + MF.money(share, { short: true }), 'good');
+    MF.App.go('debts');
+    MF.App.render();
   };
 })(window.MF);
 
@@ -12250,7 +12801,8 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       subtitle: isEdit ? UI.dateLabel(txDraft.date) : 'Запишите, куда ушли или откуда пришли деньги',
       body: (isEdit ? '': (MF.quick ? MF.quick.templatesHtml(txDraft.type) : '')) + `<div id="txBody">${txBody(txDraft)}</div>`,
       footer:
-        (isEdit ? `<button class="btn btn-danger" data-action="tx-delete" data-id="${tx.id}" style="flex:0 0 52px">${UI.icon('trash', '', 18)}</button>` : '') +
+        (isEdit ? `<button class="btn btn-ghost btn-sm" data-action="split-open" data-id="${txDraft.id}">Разделить счёт</button>` +
+        `<button class="btn btn-danger" data-action="tx-delete" data-id="${tx.id}" style="flex:0 0 52px">${UI.icon('trash', '', 18)}</button>` : '') +
         `<button class="btn btn-primary" data-action="tx-save">${isEdit ? 'Сохранить' : 'Добавить'}</button>`,
       wide: true,
       onBack: onBack || null
@@ -12521,6 +13073,52 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       });
     });
   }
+
+  /* калькулятор досрочного погашения: что если платить больше */
+  F.openExtra = function (loanId) {
+    const loan = MF.state.loans.find((l) => l.id === loanId);
+    if (!loan) return;
+
+    const st = MF.debt.loanState(loan, MF.todayISO());
+    const basePayment = Math.round(st.planned || 0);
+    const defaultExtra = Math.max(1000, Math.round((basePayment * 0.15) / 500) * 500);
+
+    function rows(extra) {
+      const r = MF.debt.extraScenario(loan, extra);
+      return (
+        '<div class="extra-row"><span>Платёж сейчас</span><b>' + MF.money(basePayment, { short: true }) + '</b></div>' +
+        '<div class="extra-row"><span>Плюс к платежу</span><b>' + MF.money(extra, { short: true }) + '</b></div>' +
+        '<div class="extra-sep"></div>' +
+        '<div class="extra-row"><span>Закроется через</span><b>' + r.fast.months + ' мес.</b></div>' +
+        '<div class="extra-row"><span>Сейчас</span><b>' + r.base.months + ' мес.</b></div>' +
+        '<div class="extra-row extra-good"><span>Экономия процентов</span><b>' +
+        MF.money(Math.round(r.interestSaved), { short: true }) + '</b></div>' +
+        '<div class="extra-row"><span>Быстрее на</span><b>' + r.monthsSaved + ' мес.</b></div>'
+      );
+    }
+
+    UI.sheet({
+      title: 'Что если платить больше',
+      subtitle: loan.name || 'Кредит',
+      body:
+        '<div class="extra-box">' + rows(defaultExtra) + '</div>' +
+        '<div class="field" style="margin-top:12px"><span class="field-label">Доплата в месяц</span>' +
+        '<input id="extraValue" class="input" inputmode="numeric" value="' + defaultExtra + '"></div>' +
+        '<p class="tiny" style="margin-top:8px">Считаем по вашему остатку и ставке. Деньги никуда не списываются — это прогноз.</p>',
+      wide: true
+    });
+
+    setTimeout(function () {
+      const input = document.getElementById('extraValue');
+      if (!input) return;
+      input.addEventListener('input', function () {
+        const v = MF.parseAmount(input.value);
+        const box = document.querySelector('.extra-box');
+        if (!box) return;
+        box.innerHTML = rows(v);
+      });
+    }, 60);
+  };
 
   F.openGoal = function (goal) {
     goalDraft = goal
@@ -13423,6 +14021,48 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     return rows;
   };
 
+  /* что будет, если платить на extra больше каждый месяц */
+  D.extraScenario = function (loan, extra) {
+    const today = MF.todayISO();
+    const nowKey = String(today).slice(0, 7);
+    const st = D.loanState(loan, today);
+    const planned = st.planned || D.annuity(loan.principal, loan.rate, loan.termMonths);
+    const add = Math.max(0, Number(extra) || 0);
+    const rate = Math.max(0, Number(loan.rate) || 0) / 1200;
+
+    /* базовый сценарий */
+    function run(perMonth) {
+      let balance = st.balance;
+      let months = 0;
+      let interest = 0;
+      let key = nowKey;
+      let guard = 0;
+
+      while (balance > 0.01 && guard++ < 720) {
+        const r = balance * rate;
+        const pay = Math.min(balance + r, perMonth);
+        balance = balance + r - pay;
+        interest += r;
+        months++;
+        key = addMonths(key, 1);
+      }
+
+      return { months: months, interest: interest, endKey: key, perMonth: perMonth };
+    }
+
+    const base = run(planned);
+    const fast = run(planned + add);
+
+    return {
+      base: base,
+      fast: fast,
+      extra: add,
+      monthsSaved: Math.max(0, base.months - fast.months),
+      interestSaved: Math.max(0, base.interest - fast.interest),
+      planned: planned
+    };
+  };
+
   /* переплата за весь срок */
   D.loanOverpay = function (loan) {
     const planned = Math.abs(Number(loan.payment) || 0) || D.annuity(loan.principal, loan.rate, loan.termMonths);
@@ -13490,6 +14130,31 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
   /* ======================================================================
      ЭКРАН
      ====================================================================== */
+  /* долговая лавина: порядок гашения, когда кредитов несколько */
+  function avalancheCard() {
+    if (!MF.score) return '';
+    let best = null;
+    try {
+      best = MF.score.strategy('avalanche');
+    } catch (e) {
+      return '';
+    }
+    if (!best || best.order.length < 2) return '';
+
+    const first = best.order[0];
+    return (
+      '<div class="card avalanche-card" data-action="avalanche-open" style="cursor:pointer">' +
+      '<div class="card-head"><span class="card-title">🏔 Долговая лавина</span>' +
+      '<span class="card-link">' + best.order.length + ' кредита</span></div>' +
+      '<div class="tiny">Гасить сначала <b>' + esc(first.name) + '</b> (' + first.rate + '% годовых)</div>' +
+      '<div class="avalanche-foot">' +
+      '<span class="avalanche-save">Экономия ' + MF.money(Math.round(best.saved), { short: true }) + '</span>' +
+      '<span class="tiny">быстрее на ' + best.sooner + ' мес.</span>' +
+      '</div>' +
+      '</div>'
+    );
+  }
+
   function loanCard(loan, st) {
     const kind = (MF.loanKinds().find((k) => k.id === loan.kind) || MF.loanKinds()[0]);
     const p = Math.round(st.progress * 100);
@@ -13583,6 +14248,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       `<div class="stat-value neg">${MF.money(s.iOwe, { short: true })}</div>` +
       `<div class="stat-hint">людям</div></div>` +
       `</div>` +
+      avalancheCard() +
       `<div class="section-head"><h2>Кредиты и займы</h2>` +
       `<button class="card-link" data-action="loan-new">+ Добавить</button></div>` +
       loansBlock +
@@ -13768,6 +14434,41 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     MF.App.render();
   };
 
+  F.openAvalanche = function (mode) {
+    const strat = MF.score.strategy(mode || 'avalanche');
+    if (!strat) return;
+
+    const rows = strat.order
+      .map(
+        (l, i) =>
+          '<div class="row-between" style="padding:9px 0;border-bottom:1px solid var(--line)">' +
+          '<span class="row-text"><span class="row-title">' + (i + 1) + '. ' + esc(l.name) + '</span>' +
+          '<span class="row-sub">' + l.rate + '% · ' + MF.money(l.balance, { short: true }) + '</span></span>' +
+          '<span class="row-val">' + MF.money(l.planned, { short: true }) + '</span></div>'
+      )
+      .join('');
+
+    UI.sheet({
+      title: '🏔 Долговая лавина',
+      subtitle: 'тот же бюджет, но с умным порядком',
+      body:
+        '<div class="seg seg-2" style="margin-bottom:12px">' +
+        '<button class="' + (strat.mode === 'avalanche' ? 'active' : '') + '" data-action="avalanche-mode" data-id="avalanche">Дорогой долг</button>' +
+        '<button class="' + (strat.mode === 'snowball' ? 'active' : '') + '" data-action="avalanche-mode" data-id="snowball">Маленький долг</button>' +
+        '</div>' +
+        '<p class="tiny" style="margin-bottom:8px">Порядок гашения:</p>' +
+        rows +
+        '<div class="extra-box" style="margin-top:12px">' +
+        '<div class="extra-row"><span>Бюджет в месяц</span><b>' + MF.money(strat.budget, { short: true }) + '</b></div>' +
+        '<div class="extra-row"><span>Закроете через</span><b>' + strat.months + ' мес.</b></div>' +
+        '<div class="extra-row"><span>Обычно</span><b>' + strat.baseMonths + ' мес.</b></div>' +
+        '<div class="extra-row extra-good"><span>Экономия процентов</span><b>' + MF.money(Math.round(strat.saved), { short: true }) + '</b></div>' +
+        '</div>' +
+        '<p class="tiny" style="margin-top:8px">Платите минимумы по всем кредитам, остаток — в первый по списку.</p>',
+      wide: true
+    });
+  };
+
   F.openLoanDetail = function (id) {
     const loan = MF.loanById(id);
     if (!loan) return;
@@ -13819,6 +14520,8 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
         `</div>` +
         `<span class="field-label" style="display:block;margin-top:14px">Ближайшие платежи</span>${scheduleRows}` +
         `<span class="field-label" style="display:block;margin-top:14px">Внесённые платежи</span><div>${payRows}</div>` +
+        `<button class="btn btn-ghost btn-block" data-action="extra-open" data-id="${loan.id}" style="margin-top:12px">` +
+        `Что если платить больше?</button>` +
         `</div>`,
       footer:
         `<button class="btn btn-ghost btn-sm" data-action="loan-edit" data-id="${loan.id}">Изменить</button>` +
@@ -16352,6 +17055,79 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
   }
 
 
+  /* --------------------- карта привычки (12 недель) --------------------- */
+  H.habit = function (weeks) {
+    const count = weeks || 12;
+    const days = count * 7;
+    const today = new Date(MF.todayISO() + 'T00:00:00');
+    const byDate = {};
+    (MF.state.transactions || []).forEach(function (t) {
+      const k = String(t.date).slice(0, 10);
+      byDate[k] = (byDate[k] || 0) + 1;
+    });
+
+    const cells = [];
+    let total = 0;
+    let filled = 0;
+
+    for (let i = days - 1; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(d.getDate() - i);
+      const iso =
+        d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+      const n = byDate[iso] || 0;
+      if (n > 0) {
+        filled++;
+        total += n;
+      }
+      cells.push({
+        iso: iso,
+        n: n,
+        level: n === 0 ? 0 : n === 1 ? 1 : n <= 3 ? 2 : 3,
+        weekday: d.getDay()
+      });
+    }
+
+    return {
+      cells: cells,
+      weeks: count,
+      filled: filled,
+      total: total,
+      share: Math.round((filled / days) * 100)
+    };
+  };
+
+  function habitCard() {
+    const h = H.habit(12);
+    const rows = [];
+    for (let w = 0; w < h.weeks; w++) {
+      const week = h.cells.slice(w * 7, w * 7 + 7);
+      rows.push(
+        '<div class="habit-week">' +
+          week
+            .map(function (c) {
+              return (
+                '<span class="habit-cell lvl' + c.level + '" title="' + c.iso + ' · ' + c.n + ' оп."></span>'
+              );
+            })
+            .join('') +
+          '</div>'
+      );
+    }
+
+    return (
+      '<div class="card habit-card">' +
+      '<div class="card-head"><span class="card-title">📅 Карта привычки</span>' +
+      '<span class="card-link">' + h.share + '% дней с записями</span></div>' +
+      '<div class="habit-grid">' + rows.join('') + '</div>' +
+      '<div class="habit-legend">' +
+      '<span class="tiny">12 недель · ' + h.total + ' ' + MF.plural(h.total, 'операция', 'операции', 'операций') + '</span>' +
+      '<span class="habit-scale"><i class="habit-cell lvl0"></i><i class="habit-cell lvl1"></i><i class="habit-cell lvl2"></i><i class="habit-cell lvl3"></i></span>' +
+      '</div>' +
+      '</div>'
+    );
+  }
+
   /* --------------------- карточка серии заходов ------------------------ */
   function visitCard() {
     const info = H.visitInfo();
@@ -16446,6 +17222,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
         ? `<button class="btn btn-primary btn-block loot-btn" data-action="hero-chest">🎁 Открыть сундук · ${s.chests}</button>`
         : `<button class="btn btn-ghost btn-block loot-btn" disabled>🎁 Сундуков нет · новый за уровень</button>`) +
       visitCard() +
+      habitCard() +
       `<div class="section-head"><h2>Характеристики</h2>` +
       `<span class="card-link">${s.free} очк. свободно</span></div>` +
       `<div class="hero-stats">` +
@@ -21299,9 +22076,16 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     });
   }
 
+  /* тема по времени суток: светлая днём, тёмная вечером */
+  function autoThemeFor(date) {
+    const h = (date || new Date()).getHours();
+    return h >= 8 && h < 20 ? 'day' : 'night';
+  }
+
   function applyLook() {
     const accent = ACCENTS.indexOf(MF.prefs.accent) >= 0 ? MF.prefs.accent : null;
-    const alias = MF.prefs.theme === 'light' ? 'day' : MF.prefs.theme === 'dark' ? 'night' : MF.prefs.theme;
+    let alias = MF.prefs.theme === 'light' ? 'day' : MF.prefs.theme === 'dark' ? 'night' : MF.prefs.theme;
+    if (MF.prefs.autoTheme) alias = autoThemeFor();
     const theme = THEMES.find((t) => t.id === alias) || THEMES[0];
 
     document.documentElement.dataset.theme = theme.id;
@@ -21631,6 +22415,24 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       MF.savePrefs();
       render();
     },
+    'round-toggle': () => {
+      MF.prefs.roundUp = MF.prefs.roundUp !== true;
+      MF.savePrefs();
+      MF.App.render({ quick: true });
+      MF.UI.toast(MF.prefs.roundUp ? 'Копилка сдачи включена' : 'Копилка сдачи выключена', '');
+    },
+    'round-step': (el) => {
+      MF.prefs.roundStep = Number(el.dataset.id) === 100 ? 100 : 50;
+      MF.savePrefs();
+      MF.App.render({ quick: true });
+    },
+    'auto-theme': () => {
+      MF.prefs.autoTheme = !MF.prefs.autoTheme;
+      MF.savePrefs();
+      applyLook();
+      if (MF.App && MF.App.render) MF.App.render({ quick: true });
+      MF.UI.toast(MF.prefs.autoTheme ? 'Тема меняется по времени суток' : 'Тема фиксированная', '');
+    },
     'settings-tab': (el) => MF.setSettingsTab(el.dataset.id),
     'dial-toggle': () => toggleDial(),
     'dial-expense': () => {
@@ -21862,6 +22664,11 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       render();
     },    'goal-photo': (el) => F.pickGoalPhoto(el.dataset.id),
     'loan-new': () => F.openLoan(null),
+    'avalanche-open': () => F.openAvalanche('avalanche'),
+    'avalanche-mode': (el) => F.openAvalanche(el.dataset.id),
+    'split-open': (el) => MF.split.open(el.dataset.id),
+    'split-apply': () => MF.split.apply(),
+    'extra-open': (el) => F.openExtra(el.dataset.id),
     'loan-open': (el) => F.openLoanDetail(el.dataset.id),
     'loan-edit': (el) => F.openLoan(el.dataset.id),
     'loan-save': (el) => F.saveLoan(el.dataset.id),
@@ -22109,6 +22916,14 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     const el = e.target;
     if (!el) return;
 
+    if (el.dataset && el.dataset.action === 'round-goal') {
+      MF.prefs.roundGoal = el.value || '';
+      MF.savePrefs();
+      render({ quick: true });
+      UI.toast(el.value ? 'Сдача будет копиться в цель' : 'Цель для сдачи не выбрана', '');
+      return;
+    }
+
     if (el.dataset && el.dataset.action === 'payday-set') {
       MF.prefs.payday = Math.min(31, Math.max(1, Number(el.value) || 10));
       MF.savePrefs();
@@ -22243,8 +23058,38 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
   );
 
   /* -------------------------------- запуск ------------------------------- */
+  /* ярлыки приложения: ?quick=expense|income|goal, ?ask=1 */
+  function quickFromUrl() {
+    let params;
+    try {
+      params = new URLSearchParams(location.search || '');
+    } catch (e) {
+      return;
+    }
+    const quick = params.get('quick');
+    const ask = params.get('ask');
+    if (!quick && !ask) return;
+
+    /* убираем параметр из адреса, чтобы не повторялось при обновлении */
+    try {
+      const clean = location.pathname + (location.hash || '');
+      history.replaceState(null, '', clean);
+    } catch (e) {}
+
+    setTimeout(function () {
+      if (ask && MF.mentor) {
+        MF.mentor.open();
+        return;
+      }
+      if (quick === 'expense' && F && F.openTx) F.openTx(null, 'expense');
+      else if (quick === 'income' && F && F.openTx) F.openTx(null, 'income');
+      else if (quick === 'goal' && F && F.openGoal) F.openGoal(null);
+    }, 260);
+  }
+
   function boot() {
     App.actions = actions;
+    quickFromUrl();
     MF.load();
     MF.loadPrefs();
 

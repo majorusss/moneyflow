@@ -25,19 +25,24 @@
   },
   "shortcuts": [
     {
-      "name": "Добавить трату",
+      "name": "Записать трату",
       "short_name": "Трата",
-      "url": "./index.html#/tx"
+      "url": "./index.html?quick=expense"
     },
     {
-      "name": "Помощник",
-      "short_name": "Помощник",
-      "url": "./index.html#/ask"
+      "name": "Записать доход",
+      "short_name": "Доход",
+      "url": "./index.html?quick=income"
     },
     {
-      "name": "Платежи",
-      "short_name": "Платежи",
-      "url": "./index.html#/calendar"
+      "name": "Новая цель",
+      "short_name": "Цель",
+      "url": "./index.html?quick=goal"
+    },
+    {
+      "name": "Спросить Фина",
+      "short_name": "Фин",
+      "url": "./index.html?ask=1"
     }
   ],
   "icons": [
