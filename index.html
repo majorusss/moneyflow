@@ -2172,7 +2172,7 @@ select.input {
   left: 0;
   right: 0;
   bottom: calc(var(--tabbar-h) + 96px + var(--safe-bottom));
-  z-index: 90;
+  z-index: 75;
   display: flex;
   justify-content: center;
   pointer-events: none;
@@ -5126,6 +5126,237 @@ body.dial-on::before {
 .intent-title { grid-area: title; font-size: 14px; font-weight: 700; }
 .intent-text { grid-area: text; font-size: 11px; color: var(--text-3); }
 
+
+/* --------------------- коллекция по категориям ------------------------ */
+.inv-cat { margin-top: 10px; }
+
+.inv-cat-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-2);
+  margin: 0 2px 6px;
+}
+
+.inv-cat-head .tiny { color: var(--text-3); font-weight: 500; }
+
+
+/* --------------------- качество предметов ---------------------------- */
+.inv-item { position: relative; }
+
+.inv-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.inv-rar {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  opacity: .9;
+  line-height: 1;
+}
+
+.inv-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 2px;
+}
+
+.inv-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9.5px;
+  color: var(--text-3);
+}
+
+.inv-legend-item i {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+
+/* --------------------- кузница --------------------------------------- */
+.forge-card { margin-top: 14px; border-color: color-mix(in srgb, var(--amber) 32%, transparent); }
+
+.forge-gold {
+  font-size: 12px;
+  color: var(--text-2);
+  margin-bottom: 10px;
+}
+
+.forge-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.forge-row:last-of-type { border-bottom: 0; }
+
+.forge-ico { font-size: 24px; width: 30px; text-align: center; flex: none; }
+
+.forge-body { flex: 1; min-width: 0; }
+
+.forge-name { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+.forge-q {
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--text-3);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 1px 5px;
+}
+
+.forge-dots { display: flex; align-items: center; gap: 3px; margin-top: 5px; }
+
+.forge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  display: inline-block;
+}
+
+.forge-dot.on { background: var(--amber); }
+
+.forge-dots .tiny { margin-left: 4px; color: var(--text-3); }
+
+.forge-max { font-size: 11px; color: var(--text-3); }
+
+.forge-tag {
+  font-size: 10px;
+  font-weight: 800;
+  color: #0b0f16;
+  background: var(--amber);
+  border-radius: 5px;
+  padding: 0 4px;
+}
+
+
+/* надетые доп. вещи */
+.inv-item.worn::after {
+  content: "✓";
+  position: absolute;
+  top: 4px;
+  left: 5px;
+  font-size: 9px;
+  font-weight: 800;
+  color: var(--green);
+}
+
+
+/* --------------------- реликвии -------------------------------------- */
+.inv-effect {
+  font-size: 8px;
+  font-weight: 700;
+  color: var(--amber);
+  line-height: 1;
+  text-align: center;
+}
+
+.inv-item.mythic {
+  box-shadow: 0 0 0 1px color-mix(in srgb, #ffd166 45%, transparent), 0 0 14px color-mix(in srgb, #ffd166 18%, transparent);
+}
+
+.loot-effect {
+  margin-top: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--amber);
+}
+
+
+.enemy-rank { font-size: 9px; color: var(--amber); letter-spacing: 1px; }
+
+
+/* --------------------- задание дня ----------------------------------- */
+.daily-card { margin-top: 12px; }
+.daily-card.done { border-color: color-mix(in srgb, var(--green) 45%, transparent); }
+
+
+.hm-daily { font-size: 10px; color: var(--amber); margin-top: 3px; }
+.hm-daily.done { color: var(--green); }
+
+
+/* --------------------- вовлечение ------------------------------------ */
+.daily-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.daily-risk { color: var(--amber); margin-top: 6px; }
+.daily-ok { color: var(--green); }
+
+.engage-card { margin-top: 12px; }
+.engage-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.set-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+.set-chip {
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  color: var(--text-3);
+}
+
+.set-chip.done { color: var(--green); border-color: color-mix(in srgb, var(--green) 45%, transparent); }
+
+.review-row { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.review-row:last-child { border-bottom: 0; }
+.review-num { flex: 0 0 24px; font-size: 18px; text-align: center; color: var(--accent); }
+.review-body { flex: 1; min-width: 0; }
+.review-title { font-size: 13px; font-weight: 700; }
+.review-text { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+
+.quiz-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 12px; }
+
+.quiz-opt {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.shop-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.shop-row:last-of-type { border-bottom: 0; }
+.shop-ico { font-size: 22px; width: 28px; text-align: center; }
+.shop-body { flex: 1; min-width: 0; }
+.shop-name { font-size: 13px; font-weight: 700; }
+
+.detective-card { margin-bottom: 12px; border-color: color-mix(in srgb, var(--amber) 30%, transparent); }
+
+
+.voice-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 10px;
+}
+
+.voice-btn {
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 </style>
     <style>
 /* ===================== СТИЛИ ИНТЕРФЕЙСА ================================
@@ -6761,6 +6992,20 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     const item = normalizeTx(tx);
     state.transactions.push(item);
     const moved = applyGoalAuto(item) + applyRoundUp(item);
+
+    /* задание дня: награда за заполнение дня тратами */
+    if (MF.hero && MF.hero.onTx) {
+      try {
+        const daily = MF.hero.onTx(item);
+        if (daily && MF.UI && MF.UI.toast) {
+          MF.UI.toast(
+            '🎯 День закрыт: +' + daily.gold + ' 🪙, +' + daily.xp + ' XP' +
+              (daily.week ? ' · идеальная неделя +' + daily.week + ' 🪙' : ''),
+            'good'
+          );
+        }
+      } catch (e) {}
+    }
     save();
     if (moved > 0 && MF.App && MF.App.render) {
       try {
@@ -10251,6 +10496,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       (h.free > 0 ? `<span class="hm-badge">+${h.free}</span>` : '') +
       `</div>` +
       `<div class="hm-meta">${h.power} силы · ${h.gold} 🪙${h.chests > 0 ? ' · 🎁 ' + h.chests : ''}</div>` +
+      (h.daily ? `<div class="hm-daily ${h.daily.done ? 'done' : ''}">🎯 ${h.daily.done ? 'день закрыт' : h.daily.count + ' из ' + h.daily.target + ' трат за день'}</div>` : '') +
       `<div class="hm-bar"><span style="width:${h.percent}%"></span></div>` +
       `<div class="hm-xp">${h.inLevel} / ${h.need} XP до уровня ${h.level + 1}</div>` +
       (hmStreak() ? `<div class="hm-streak">${hmStreak()}</div>` : '') +
@@ -10304,6 +10550,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       '<div class="card quick-card">' +
       '<div class="card-head"><span class="card-title">⚡ Быстрая запись</span>' +
       '<span class="card-link">сумма → категория</span></div>' +
+      (MF.engage && MF.engage.yesterdayChips ? MF.engage.yesterdayChips() : '') +
       '<div class="quick-row">' +
       '<input class="input quick-input" id="quickAmount" inputmode="decimal" placeholder="0" autocomplete="off">' +
       '<span class="quick-cur">' + (MF.currency ? (MF.currency(MF.baseCode()).symbol || '₽') : '₽') + '</span>' +
@@ -10443,6 +10690,26 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       '<button class="btn btn-primary btn-sm" data-action="rule-add">Добавить</button>' +
       '</div>' +
       '<div class="tiny" style="margin-top:6px">Работают при импорте выписки и при подсказке категории.</div>' +
+      '</div>'
+    );
+  }
+
+  /* финансовый детектив: находки по данным */
+  function detectiveCard() {
+    if (!MF.engage || !MF.engage.findings) return '';
+    let list = [];
+    try {
+      list = MF.engage.findings();
+    } catch (e) {
+      return '';
+    }
+    if (!list.length) return '';
+
+    return (
+      '<div class="card detective-card" data-action="detective-open" style="cursor:pointer">' +
+      '<div class="card-head"><span class="card-title">🔍 Финансовый детектив</span>' +
+      '<span class="card-link">' + list.length + ' ' + MF.plural(list.length, 'находка', 'находки', 'находок') + '</span></div>' +
+      '<div class="tiny">' + esc(list[0].title) + ' — ' + esc(list[0].text) + '</div>' +
       '</div>'
     );
   }
@@ -11849,6 +12116,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     const tab = MF.prefs.analysisTab === 'advice' ? 'advice' : MF.prefs.analysisTab === 'spending' ? 'spending' : 'charts';
     const seg =
       scoreCard() +
+      detectiveCard() +
       `<div class="seg seg-3">` +
       `<button class="${tab === 'charts' ? 'active' : ''}" data-action="analysis-tab" data-tab="charts">Структура</button>` +
       `<button class="${tab === 'spending' ? 'active' : ''}" data-action="analysis-tab" data-tab="spending">Траты</button>` +
@@ -12515,6 +12783,10 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     (MF.state.transactions || []).forEach(function (t) {
       set[String(t.date).slice(0, 10)] = true;
     });
+    /* замороженные дни считаем закрытыми */
+    (MF.prefs.frozenDays || []).forEach(function (d) {
+      set[d] = true;
+    });
     return set;
   }
 
@@ -12653,6 +12925,45 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     const first = firstTxDate();
     const dataDays = first ? daysBetween(first, iso()) : 0;
 
+    /* 18. потерянная награда после пропуска */
+    if (r.sinceLast != null && r.sinceLast >= 1 && r.sinceLast < 3 && !skipped('lost') && MF.engage) {
+      const lost = MF.engage.lostReward();
+      if (lost) {
+        return {
+          id: 'lost',
+          icon: '💔',
+          title: 'Серия прервалась',
+          text: 'Было ' + lost.lost + ' дн. подряд. Верните ритм — до награды ' + lost.reward.days + ' дн. и +' + lost.reward.gold + ' 🪙',
+          action: 'close-day',
+          actionLabel: 'Закрыть день'
+        };
+      }
+    }
+
+    /* 19. день без записей, серия под угрозой */
+    if (r.today === false && r.streak >= 3 && !skipped('risk')) {
+      return {
+        id: 'risk',
+        icon: '🔥',
+        title: 'Серия ' + r.streak + ' дн. под угрозой',
+        text: 'Запишите трату сегодня — награда за день будет двойной.',
+        action: 'close-day',
+        actionLabel: 'Закрыть день'
+      };
+    }
+
+    /* сегодня ещё не записывали, а день кончается */
+    if (!r.today && today.getHours() >= 18 && !skipped('today')) {
+      return {
+        id: 'today',
+        icon: '🌙',
+        title: 'День заканчивается',
+        text: 'Запишите хотя бы одну трату, чтобы не потерять серию и получить награду за день.',
+        action: 'nudge-add',
+        actionLabel: 'Записать трату'
+      };
+    }
+
     /* 12. вернулся после пропуска */
     if (r.sinceLast != null && r.sinceLast >= 3 && !skipped('gap')) {
       return {
@@ -12679,6 +12990,18 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
         action: 'nudge-add',
         actionLabel: 'Записать',
         categoryId: top ? top.id : null
+      };
+    }
+
+    /* 4. доход получен — распределить */
+    if (MF.engage && MF.engage.incomePlanNeeded() && !skipped('income')) {
+      return {
+        id: 'income',
+        icon: '💸',
+        title: 'Пришли деньги',
+        text: 'Отложите часть дохода в цель — приложение будет делать это само.',
+        action: 'income-plan',
+        actionLabel: 'Распределить'
       };
     }
 
@@ -13006,6 +13329,890 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
         UI.toast('🔥 ' + hit.days + ' дней с записями — +' + hit.gold + ' 🪙', 'good');
       }, 900);
     }
+  };
+})(window.MF);
+
+</script>
+    <script>
+/* js/engage.js */
+/* =========================================================================
+   MoneyFlow — вовлечение: ритуалы, энергия, награды, магазин, детектив
+   Ничего не отправляет наружу, всё считается на устройстве.
+   ========================================================================= */
+(function (MF) {
+  const EG = (MF.engage = {});
+  const UI = MF.UI;
+  const esc = UI.esc;
+
+  function iso(d) {
+    d = d || new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+
+  function shift(isoStr, days) {
+    const d = new Date(isoStr + 'T00:00:00');
+    d.setDate(d.getDate() + days);
+    return iso(d);
+  }
+
+  function hero() {
+    if (!MF.state.hero) MF.hero.state();
+    return MF.state.hero;
+  }
+
+  function gold() {
+    try {
+      return MF.hero.state().gold;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  function addGold(sum) {
+    const h = hero();
+    h.bonusGold = (Number(h.bonusGold) || 0) + sum;
+    MF.save();
+  }
+
+  function spendGold(sum) {
+    if (gold() < sum) return false;
+    const h = hero();
+    /* трата золота уменьшает казну через forgeSpent-подобный счётчик */
+    h.bonusGold = (Number(h.bonusGold) || 0) - sum;
+    MF.save();
+    return true;
+  }
+
+  function dayTxs(day, type) {
+    return (MF.state.transactions || []).filter(function (t) {
+      return String(t.date).slice(0, 10) === day && (!type || t.type === type);
+    });
+  }
+
+  function monthDays(key) {
+    const p = String(key || MF.currentMonth()).split('-');
+    return new Date(Number(p[0]), Number(p[1]), 0).getDate();
+  }
+
+  /* ======================= 1. ритуал «закрыть день» ==================== */
+  EG.dayClosed = function (day) {
+    const d = day || MF.todayISO();
+    return !!(MF.prefs.dayClosed && MF.prefs.dayClosed[d]);
+  };
+
+  EG.closeDay = function () {
+    const d = MF.todayISO();
+    if (EG.dayClosed(d)) {
+      UI.toast('День уже закрыт', '');
+      return;
+    }
+    const txs = dayTxs(d);
+    const cats = (MF.state.categories || []).filter(function (c) {
+      return c.kind !== 'income' && c.id !== 'income';
+    });
+
+    const used = {};
+    txs.forEach(function (t) {
+      used[t.categoryId] = true;
+    });
+
+    UI.sheet({
+      title: '🌙 Закрыть день',
+      subtitle: txs.length ? 'записано ' + txs.length + ' операций' : 'ничего не записано',
+      body:
+        '<p class="tiny" style="margin-bottom:10px">Отметьте, что было за день — каждое нажатие открывает форму с готовой категорией.</p>' +
+        '<div class="chips">' +
+        cats
+          .slice(0, 12)
+          .map(function (c) {
+            return (
+              '<button type="button" class="chip ' + (used[c.id] ? 'active' : '') + '" data-action="close-day-add" data-id="' +
+              c.id + '">' + c.icon + ' ' + esc(c.name) + '</button>'
+            );
+          })
+          .join('') +
+        '</div>' +
+        (EG.missingDays().length
+          ? '<p class="tiny" style="margin-top:12px">Ещё не заполнено: ' + EG.missingDays().length + ' ' +
+            MF.plural(EG.missingDays().length, 'день', 'дня', 'дней') + ' · можно восстановить в разделе «Пропуски».</p>'
+          : ''),
+      footer:
+        '<button class="btn btn-ghost" data-action="sheet-close">Позже</button>' +
+        '<button class="btn btn-primary" data-action="close-day-ok">День закрыт</button>',
+      wide: true
+    });
+  };
+
+  EG.finishDay = function () {
+    const d = MF.todayISO();
+    MF.prefs.dayClosed = MF.prefs.dayClosed || {};
+    MF.prefs.dayClosed[d] = true;
+    MF.savePrefs();
+    UI.closeSheet();
+
+    const dry = dayTxs(d).length === 0;
+    if (dry) {
+      UI.toast('День отмечен без трат', '');
+    } else {
+      addGold(5);
+      UI.toast('День закрыт · +5 🪙', 'good');
+    }
+    if (MF.App && MF.App.render) MF.App.render();
+  };
+
+  /* ======================= 2. заморозка серии ========================= */
+  EG.frozenDays = function () {
+    if (!Array.isArray(MF.prefs.frozenDays)) MF.prefs.frozenDays = [];
+    return MF.prefs.frozenDays;
+  };
+
+  EG.freezeCost = function () {
+    const month = MF.currentMonth();
+    if (MF.prefs.freezeMonth !== month) return 0; /* первый раз в месяце бесплатно */
+    return 40;
+  };
+
+  EG.canFreeze = function () {
+    const y = shift(MF.todayISO(), -1);
+    const r = MF.retention ? MF.retention.records() : { sinceLast: null };
+    if (EG.frozenDays().indexOf(y) >= 0) return false;
+    if (r.sinceLast != null && r.sinceLast >= 1 && dayTxs(y).length === 0) return true;
+    return false;
+  };
+
+  EG.freeze = function () {
+    const y = shift(MF.todayISO(), -1);
+    const cost = EG.freezeCost();
+    if (cost > 0 && !spendGold(cost)) {
+      UI.toast('Нужно ' + cost + ' 🪙 для заморозки', 'bad');
+      return false;
+    }
+    EG.frozenDays().push(y);
+    MF.prefs.freezeMonth = MF.currentMonth();
+    MF.savePrefs();
+    UI.toast('Серия сохранена: ' + y + ' заморожен', 'good');
+    if (MF.App && MF.App.render) MF.App.render();
+    return true;
+  };
+
+  /* ======================= 3. задание по сумме ======================== */
+  EG.sumTarget = function () {
+    const key = MF.currentMonth();
+    const s = MF.summary(key);
+    const days = monthDays(key);
+    const avg = s.expense > 0 ? s.expense / days : 0;
+    return Math.max(500, Math.min(10000, Math.round((avg * 1.1) / 100) * 100));
+  };
+
+  /* ======================= 4. распределение дохода ==================== */
+  EG.incomePlanNeeded = function () {
+    const key = MF.currentMonth();
+    const incomes = (MF.state.transactions || []).filter(function (t) {
+      return t.type === 'income' && String(t.date).slice(0, 7) === key;
+    });
+    if (!incomes.length) return false;
+    if (MF.prefs.incomePlanMonth === key) return false;
+    return (MF.state.goals || []).some(function (g) {
+      return !(Number(g.autoPercent) > 0);
+    });
+  };
+
+  EG.openIncomePlan = function () {
+    const goals = (MF.state.goals || []).filter(function (g) {
+      return Number(g.target) > 0;
+    });
+    if (!goals.length) {
+      UI.toast('Сначала создайте цель', '');
+      MF.App.go('goals');
+      return;
+    }
+
+    UI.sheet({
+      title: '💸 Распределить доход',
+      subtitle: 'процент с дохода будет уходить в цель',
+      body:
+        '<p class="tiny" style="margin-bottom:10px">Выберите, сколько откладывать с каждого дохода — приложение сделает это само.</p>' +
+        goals
+          .map(function (g) {
+            return (
+              '<div class="field"><span class="field-label">' + (g.icon || '🎯') + ' ' + esc(g.name) + '</span>' +
+              '<div class="seg seg-4" style="margin:0">' +
+              [0, 10, 20, 30]
+                .map(function (p) {
+                  return (
+                    '<button data-action="income-plan-set" data-id="' + g.id + '" data-p="' + p + '" class="' +
+                    (Number(g.autoPercent) === p ? 'active' : '') + '">' + (p ? p + '%' : '—') + '</button>'
+                  );
+                })
+                .join('') +
+              '</div></div>'
+            );
+          })
+          .join(''),
+      footer:
+        '<button class="btn btn-ghost" data-action="sheet-close">Позже</button>' +
+        '<button class="btn btn-primary" data-action="income-plan-done">Готово</button>',
+      wide: true
+    });
+  };
+
+  EG.setIncomePlan = function (goalId, pct) {
+    const g = (MF.state.goals || []).find(function (x) {
+      return x.id === goalId;
+    });
+    if (!g) return;
+    g.autoPercent = Number(pct) || 0;
+    MF.save();
+    UI.toast(Number(pct) > 0 ? 'Будем откладывать ' + pct + '%' : 'Автооткладывание выключено', 'good');
+    EG.openIncomePlan();
+  };
+
+  EG.finishIncomePlan = function () {
+    MF.prefs.incomePlanMonth = MF.currentMonth();
+    MF.savePrefs();
+    UI.closeSheet();
+    if (MF.App && MF.App.render) MF.App.render();
+  };
+
+  /* ======================= 5. полнота месяца ========================== */
+  EG.monthFill = function () {
+    const key = MF.currentMonth();
+    const total = monthDays(key);
+    const now = new Date();
+    const isCurrent = key === MF.currentMonth();
+    const limit = isCurrent ? now.getDate() : total;
+    let filled = 0;
+    for (let i = 1; i <= limit; i++) {
+      const d = key + '-' + ('0' + i).slice(-2);
+      if (dayTxs(d).length) filled++;
+    }
+    return { filled: filled, total: limit, pct: limit ? Math.round((filled / limit) * 100) : 0 };
+  };
+
+  /* ======================= 7. пропуски ================================ */
+  EG.missingDays = function () {
+    const out = [];
+    for (let i = 1; i <= 14; i++) {
+      const d = shift(MF.todayISO(), -i);
+      if (!dayTxs(d).length) out.push(d);
+    }
+    return out;
+  };
+
+  EG.openBackfill = function () {
+    const miss = EG.missingDays().slice(0, 10);
+    if (!miss.length) {
+      UI.toast('Пропусков нет — всё записано', 'good');
+      return;
+    }
+
+    UI.sheet({
+      title: '📅 Пропущенные дни',
+      subtitle: 'заполните задним числом',
+      body:
+        '<div class="chips">' +
+        miss
+          .map(function (d) {
+            return '<button type="button" class="chip" data-action="backfill-day" data-id="' + d + '">' + d.slice(8) + '.' + d.slice(5, 7) + '</button>';
+          })
+          .join('') +
+        '</div>' +
+        '<p class="tiny" style="margin-top:10px">Выберите день — откроется форма с этой датой.</p>',
+      wide: true
+    });
+  };
+
+  /* ======================= 9. разбор от Фина ========================== */
+  EG.review = function () {
+    const key = MF.currentMonth();
+    const s = MF.summary(key);
+    const prevKey = MF.addMonths ? MF.addMonths(key, -1) : key;
+    let prev = { byCategory: {}, expense: 0 };
+    try {
+      prev = MF.summary(prevKey);
+    } catch (e) {}
+
+    const top = Object.keys(s.byCategory || {})
+      .map(function (id) {
+        return { id: id, sum: s.byCategory[id] };
+      })
+      .sort(function (a, b) {
+        return b.sum - a.sum;
+      })[0];
+
+    const cat = top ? MF.cat(top.id) : null;
+    const prevSum = top ? Number(prev.byCategory[top.id]) || 0 : 0;
+    const growth = prevSum > 0 && top ? Math.round(((top.sum - prevSum) / prevSum) * 100) : null;
+    const noRecords = EG.missingDays().length;
+    const fill = EG.monthFill();
+
+    return [
+      {
+        title: 'Главная категория',
+        text: cat ? cat.name + ' — ' + MF.money(top.sum, { short: true }) : 'Пока мало данных',
+        hint: growth == null ? 'Сравнение появится через месяц' : growth > 0 ? 'Выросло на ' + growth + '%' : 'Снизилось на ' + Math.abs(growth) + '%'
+      },
+      {
+        title: 'Дней без записей',
+        text: noRecords + ' ' + MF.plural(noRecords, 'день', 'дня', 'дней') + ' за две недели',
+        hint: noRecords > 3 ? 'Можно восстановить в «Пропусках»' : 'Хороший ритм'
+      },
+      {
+        title: 'Полнота месяца',
+        text: fill.pct + '% дней заполнено',
+        hint: fill.pct >= 80 ? 'Отлично' : 'До 80% ещё есть куда расти'
+      }
+    ];
+  };
+
+  EG.openReview = function () {
+    const items = EG.review();
+    UI.sheet({
+      title: '🧠 Разбор от Фина',
+      subtitle: 'три вещи по вашим данным',
+      body: items
+        .map(function (x, i) {
+          return (
+            '<div class="review-row">' +
+            '<span class="review-num">' + (i + 1) + '</span>' +
+            '<div class="review-body"><div class="review-title">' + esc(x.title) + '</div>' +
+            '<div class="review-text">' + esc(x.text) + '</div>' +
+            '<div class="tiny">' + esc(x.hint) + '</div></div>' +
+            '</div>'
+          );
+        })
+        .join(''),
+      footer:
+        '<button class="btn btn-ghost" data-action="sheet-close">Закрыть</button>' +
+        '<button class="btn btn-primary" data-action="review-open-analysis">Открыть анализ</button>',
+      wide: true
+    });
+  };
+
+  /* ======================= 10. энергия арены ========================== */
+  const ENERGY_MAX = 10;
+
+  function energyState() {
+    const h = hero();
+    const today = MF.todayISO();
+    if (!h.energy || h.energy.date !== today) {
+      h.energy = { date: today, left: ENERGY_MAX };
+    }
+    h.energy.left = Math.max(0, Math.min(ENERGY_MAX, Number(h.energy.left)));
+    return h.energy;
+  }
+
+  EG.energy = function () {
+    const e = energyState();
+    return { left: e.left, max: ENERGY_MAX, date: e.date };
+  };
+
+  EG.spendEnergy = function () {
+    const e = energyState();
+    if (e.left <= 0) return false;
+    e.left -= 1;
+    MF.save();
+    return true;
+  };
+
+  EG.refillEnergy = function (n) {
+    const e = energyState();
+    e.left = Math.min(ENERGY_MAX, e.left + (n || ENERGY_MAX));
+    MF.save();
+    return e.left;
+  };
+
+  /* ======================= 11. сундук за вход ========================= */
+  EG.chestAvailable = function () {
+    const h = hero();
+    return h.dailyChest !== MF.todayISO();
+  };
+
+  EG.openDailyChest = function () {
+    if (!EG.chestAvailable()) {
+      UI.toast('Сундук уже открыт — приходите завтра', '');
+      return;
+    }
+    const h = hero();
+    h.dailyChest = MF.todayISO();
+
+    let reward = null;
+    if (Math.random() < 0.6) {
+      reward = { kind: 'gold', amount: 15 + Math.floor(Math.random() * 6) * 5 };
+    } else {
+      const loot = MF.hero.rollLoot();
+      if (loot && loot.kind === 'item') {
+        MF.hero.grantLoot(loot);
+        reward = { kind: 'item', item: loot.item, rarity: loot.rarity };
+      } else {
+        reward = { kind: 'gold', amount: 30 };
+      }
+    }
+
+    if (reward.kind === 'gold') addGold(reward.amount);
+    MF.save();
+
+    const bodyHtml =
+      reward.kind === 'gold'
+        ? '<div class="loot-box"><div class="loot-ico">🪙</div><div class="loot-name">+' + reward.amount +
+          ' 🪙</div><div class="loot-sub">в казну</div></div>'
+        : '<div class="loot-box"><div class="loot-ico">' + reward.item.icon + '</div>' +
+          '<div class="loot-name">' + esc(reward.item.name) + '</div>' +
+          '<div class="loot-sub">' + MF.hero.rarityName(reward.rarity) + ' · в реликвии</div></div>';
+
+    UI.sheet({
+      title: '🎁 Сундук за вход',
+      subtitle: 'ежедневная награда',
+      body: bodyHtml,
+      footer: '<button class="btn btn-primary" data-action="sheet-close">Отлично</button>',
+      wide: true
+    });
+
+    if (MF.App && MF.App.render) MF.App.render({ quick: true });
+  };
+
+  /* ======================= 12. бесплатный удар молота ================= */
+  EG.hammerAvailable = function () {
+    const h = hero();
+    return h.hammerDate !== MF.todayISO();
+  };
+
+  EG.takeHammer = function () {
+    const h = hero();
+    h.hammerDate = MF.todayISO();
+    MF.save();
+    return true;
+  };
+
+  /* ======================= 13. наборы реликвий ======================== */
+  const SETS = [
+    { id: 'blades', slot: 'weapon', name: 'Набор клинков', need: 2, bonus: { str: 6 } },
+    { id: 'wards', slot: 'amulet', name: 'Набор оберегов', need: 2, bonus: { int: 6 } },
+    { id: 'paths', slot: 'boots', name: 'Набор путников', need: 2, bonus: { agi: 6 } }
+  ];
+
+  EG.sets = function () {
+    const h = hero();
+    const worn = Array.isArray(h.worn) ? h.worn : [];
+    const inv = h.inventory || [];
+    return SETS.map(function (s) {
+      const count = inv.filter(function (x) {
+        return x.slot === s.slot && worn.indexOf(x.id) >= 0;
+      }).length;
+      return { id: s.id, name: s.name, need: s.need, count: count, done: count >= s.need, bonus: s.bonus };
+    });
+  };
+
+  EG.setBonus = function () {
+    const out = { str: 0, agi: 0, int: 0 };
+    EG.sets().forEach(function (s) {
+      if (!s.done) return;
+      out.str += s.bonus.str || 0;
+      out.agi += s.bonus.agi || 0;
+      out.int += s.bonus.int || 0;
+    });
+    return out;
+  };
+
+  /* ======================= 14. финансовый детектив ==================== */
+  EG.findings = function () {
+    const out = [];
+    const txs = (MF.state.transactions || []).slice().sort(function (a, b) {
+      return a.date < b.date ? 1 : -1;
+    });
+
+    /* одинаковые суммы в одной категории за 3 дня */
+    const seen = {};
+    txs.forEach(function (t) {
+      if (t.type !== 'expense') return;
+      const key = t.categoryId + ':' + Math.round(t.amount);
+      if (seen[key] && Math.abs(new Date(seen[key].date) - new Date(t.date)) <= 3 * 86400000) {
+        if (!out.some(function (f) { return f.id === 'dup'; })) {
+          const c = MF.cat(t.categoryId);
+          out.push({
+            id: 'dup',
+            icon: '🔁',
+            title: 'Похоже на двойную запись',
+            text: 'Два раза по ' + MF.money(t.amount, { short: true }) + ' в «' + (c ? c.name : 'категория') + '» за три дня',
+            action: 'find-open-tx',
+            txId: t.id
+          });
+        }
+      }
+      seen[key] = t;
+    });
+
+    /* рост категории к прошлому месяцу */
+    const cur = MF.summary(MF.currentMonth());
+    const prev = MF.summary(MF.addMonths(MF.currentMonth(), -1));
+    Object.keys(cur.byCategory || {}).forEach(function (id) {
+      const now = cur.byCategory[id] || 0;
+      const before = prev.byCategory[id] || 0;
+      if (before >= 1000 && now > before * 1.5) {
+        const c = MF.cat(id);
+        out.push({
+          id: 'growth-' + id,
+          icon: '📈',
+          title: '«' + (c ? c.name : 'Категория') + '» выросла',
+          text: MF.money(now, { short: true }) + ' против ' + MF.money(before, { short: true }) + ' в прошлом месяце',
+          action: 'find-open-analysis'
+        });
+      }
+    });
+
+    /* много мелких трат за день */
+    const today = dayTxs(MF.todayISO(), 'expense');
+    if (today.length >= 5) {
+      out.push({
+        id: 'many',
+        icon: '🧮',
+        title: 'Много мелких трат',
+        text: today.length + ' операций за сегодня — проверьте, не забыли ли что-то',
+        action: 'find-open-tx-list'
+      });
+    }
+
+    return out.slice(0, 3);
+  };
+
+  EG.openDetective = function () {
+    const list = EG.findings();
+    UI.sheet({
+      title: '🔍 Финансовый детектив',
+      subtitle: list.length ? list.length + ' находок' : 'пока всё чисто',
+      body: list.length
+        ? list
+            .map(function (f) {
+              return (
+                '<div class="review-row"><span class="review-num">' + f.icon + '</span>' +
+                '<div class="review-body"><div class="review-title">' + esc(f.title) + '</div>' +
+                '<div class="review-text">' + esc(f.text) + '</div></div></div>'
+              );
+            })
+            .join('')
+        : '<p class="tiny">Ищем двойные записи, скачки категорий и забытые траты. Пока ничего подозрительного.</p>',
+      footer:
+        '<button class="btn btn-ghost" data-action="sheet-close">Закрыть</button>' +
+        (list.length ? '<button class="btn btn-primary" data-action="review-open-analysis">Открыть анализ</button>' : ''),
+      wide: true
+    });
+  };
+
+  /* ======================= 15. квиз =================================== */
+  EG.quizAvailable = function () {
+    return MF.prefs.quizDate !== MF.todayISO();
+  };
+
+  EG.openQuiz = function () {
+    if (!EG.quizAvailable()) {
+      UI.toast('Квиз уже был сегодня', '');
+      return;
+    }
+
+    const key = MF.currentMonth();
+    const s = MF.summary(key);
+    const cats = Object.keys(s.byCategory || {})
+      .map(function (id) {
+        return { id: id, sum: s.byCategory[id] };
+      })
+      .sort(function (a, b) {
+        return b.sum - a.sum;
+      });
+
+    if (cats.length < 2) {
+      UI.toast('Нужно больше данных для квиза', '');
+      return;
+    }
+
+    const top = cats[0];
+    const topCat = MF.cat(top.id);
+    const options = [top.sum];
+    cats
+      .slice(1, 3)
+      .forEach(function (c) {
+        options.push(c.sum);
+      });
+    while (options.length < 3) options.push(Math.round(top.sum * (0.4 + options.length * 0.15)));
+
+    const shuffled = options.slice().sort(function () {
+      return Math.random() - 0.5;
+    });
+
+    UI.sheet({
+      title: '🎲 Квиз по своим данным',
+      subtitle: 'правильный ответ — золото',
+      body:
+        '<p class="tiny">Сколько ушло на «' + esc(topCat ? topCat.name : 'категорию') + '» в этом месяце?</p>' +
+        '<div class="quiz-grid">' +
+        shuffled
+          .map(function (v) {
+            return (
+              '<button class="quiz-opt" data-action="quiz-answer" data-v="' + Math.round(v) + '">' +
+              MF.money(v, { short: true }) + '</button>'
+            );
+          })
+          .join('') +
+        '</div>',
+      wide: true
+    });
+
+    EG.quizAnswer = Math.round(top.sum);
+  };
+
+  EG.answerQuiz = function (value) {
+    const right = Math.abs(Number(value) - Number(EG.quizAnswer)) < 1;
+    MF.prefs.quizDate = MF.todayISO();
+    MF.savePrefs();
+    UI.closeSheet();
+    if (right) {
+      addGold(15);
+      UI.toast('Точно! +15 🪙', 'good');
+    } else {
+      UI.toast('Почти: правильный ответ ' + MF.money(EG.quizAnswer, { short: true }), 'bad');
+    }
+    if (MF.App && MF.App.render) MF.App.render();
+  };
+
+  /* ======================= 16. прогресс челленджа ===================== */
+  EG.challengeProgress = function () {
+    try {
+      const ch = MF.challenge && (MF.challenge.ensure ? MF.challenge.ensure() : MF.challenge.current());
+      if (!ch) return null;
+      const p = MF.challenge.progress(ch);
+      const pct = Math.max(0, Math.min(100, Math.round((p.ratio || 0) * 100)));
+      return {
+        title: MF.challenge.title(ch),
+        done: !!p.done,
+        pct: pct,
+        current: p.value,
+        target: p.target
+      };
+    } catch (e) {
+      return null;
+    }
+  };
+
+  /* ======================= 17. магазин ================================ */
+  const SHOP = [
+    { id: 'freeze', icon: '🧊', name: 'Заморозка серии', text: 'сохраняет пропущенный день', cost: 40 },
+    { id: 'chest', icon: '🎁', name: 'Сундук', text: 'случайная награда', cost: 80 },
+    { id: 'hammer', icon: '🔨', name: 'Удар молота', text: 'бесплатное улучшение', cost: 60 }
+  ];
+
+  EG.openShop = function () {
+    const cash = gold();
+    UI.sheet({
+      title: '🛒 Магазин',
+      subtitle: 'в казне ' + MF.num(cash) + ' 🪙',
+      body:
+        SHOP.map(function (s) {
+          return (
+            '<div class="shop-row"><span class="shop-ico">' + s.icon + '</span>' +
+            '<div class="shop-body"><div class="shop-name">' + s.name + '</div>' +
+            '<div class="tiny">' + s.text + '</div></div>' +
+            '<button class="btn btn-primary btn-sm" data-action="shop-buy" data-id="' + s.id + '"' +
+            (cash >= s.cost ? '' : ' disabled') + '>' + s.cost + ' 🪙</button></div>'
+          );
+        }).join('') +
+        '<p class="tiny" style="margin-top:10px">Золото не деньги — только за действия в приложении.</p>',
+      wide: true
+    });
+  };
+
+  EG.buy = function (id) {
+    const item = SHOP.find(function (s) {
+      return s.id === id;
+    });
+    if (!item) return;
+    if (!spendGold(item.cost)) {
+      UI.toast('Не хватает золота', 'bad');
+      return;
+    }
+    const h = hero();
+    if (id === 'freeze') {
+      h.shop = h.shop || {};
+      h.shop.freeze = (Number(h.shop.freeze) || 0) + 1;
+    } else if (id === 'chest') {
+      h.shop = h.shop || {};
+      h.shop.chest = (Number(h.shop.chest) || 0) + 1;
+    } else if (id === 'hammer') {
+      h.shop = h.shop || {};
+      h.shop.hammer = (Number(h.shop.hammer) || 0) + 1;
+    }
+    MF.save();
+    UI.toast(item.name + ' куплено', 'good');
+    EG.openShop();
+    if (MF.App && MF.App.render) MF.App.render();
+  };
+
+  /* ======================= 18. потерянная награда ===================== */
+  EG.lostReward = function () {
+    try {
+      const info = MF.hero.visitInfo();
+      const best = Number(info.best) || 0;
+      if (best < 3) return null;
+      const rewards = MF.hero.visitRewards || [];
+      const next = rewards.slice().sort(function (a, b) {
+        return a.days - b.days;
+      }).filter(function (r) {
+        return r.days > info.streak;
+      })[0];
+      if (!next) return null;
+      return { lost: best - info.streak, reward: next };
+    } catch (e) {
+      return null;
+    }
+  };
+
+  /* ======================= 20. итоги при открытии ===================== */
+  EG.autoRecap = function () {
+    const today = new Date();
+    const key = MF.currentMonth();
+    const week = (function () {
+      const d = new Date(today);
+      d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+      return iso(d);
+    })();
+
+    /* месяц: 1–3 число */
+    if (today.getDate() <= 3 && MF.prefs.shownMonth !== key && MF.state.transactions.length > 20) {
+      MF.prefs.shownMonth = key;
+      MF.savePrefs();
+      if (MF.retention && MF.retention.scoreDelta) {
+        const d = MF.retention.scoreDelta();
+        if (d) {
+          UI.sheet({
+            title: '📆 Итоги месяца',
+            subtitle: 'скор ' + d.cur.score + ' из 100',
+            body:
+              '<div class="extra-box"><div class="extra-row"><span>Изменение</span><b>' +
+              (d.delta > 0 ? '+' : '') + d.delta + '</b></div>' +
+              '<div class="extra-row"><span>Полнота</span><b>' + EG.monthFill().pct + '% дней</b></div></div>',
+            footer: '<button class="btn btn-primary" data-action="sheet-close">Понятно</button>',
+            wide: true
+          });
+          return true;
+        }
+      }
+    }
+
+    /* неделя: воскресенье/понедельник */
+    if ((today.getDay() === 0 || today.getDay() === 1) && MF.prefs.shownWeek !== week) {
+      MF.prefs.shownWeek = week;
+      MF.savePrefs();
+      if (MF.weekly && MF.weekly.preview) {
+        setTimeout(function () {
+          MF.weekly.preview();
+        }, 600);
+        return true;
+      }
+    }
+
+    return false;
+  };
+
+  /* --------------------- повтор вчерашнего ---------------------------- */
+  EG.yesterdayChips = function () {
+    const y = shift(MF.todayISO(), -1);
+    const list = dayTxs(y, 'expense').slice(0, 3);
+    if (!list.length) return '';
+
+    return (
+      '<div class="tpl-row">' +
+      list
+        .map(function (t) {
+          const c = MF.cat(t.categoryId);
+          return (
+            '<button class="tpl-chip" data-action="repeat-tx" data-id="' + t.id + '">' +
+            '<span>' + (c ? c.icon : '💸') + '</span>' + MF.money(t.amount, { short: true }) + '</button>'
+          );
+        })
+        .join('') +
+      '</div>'
+    );
+  };
+
+  EG.repeatTx = function (id) {
+    const t = (MF.state.transactions || []).find(function (x) {
+      return x.id === id;
+    });
+    if (!t) return;
+    MF.addTx({
+      type: t.type,
+      amount: t.amount,
+      categoryId: t.categoryId,
+      accountId: t.accountId,
+      date: MF.todayISO(),
+      note: t.note || ''
+    });
+    UI.toast('Повторено: ' + MF.money(t.amount, { short: true }), 'good');
+    if (MF.App && MF.App.render) MF.App.render({ quick: true });
+  };
+
+  /* --------------------- голосовой ввод ------------------------------- */
+  EG.voice = function () {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      UI.toast('Голосовой ввод не поддерживается этим браузером', 'bad');
+      return;
+    }
+
+    const rec = new SR();
+    rec.lang = 'ru-RU';
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+
+    let done = false;
+    rec.onresult = function (ev) {
+      done = true;
+      const text = (ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : '') || '';
+      EG.applyVoice(text);
+    };
+    rec.onerror = function () {
+      if (!done) UI.toast('Не расслышал — попробуйте ещё раз', 'bad');
+    };
+    rec.onend = function () {
+      if (!done) UI.toast('Голос не распознан', 'bad');
+    };
+
+    try {
+      rec.start();
+      UI.toast('🎤 Говорите: «кофе 350»', '');
+    } catch (e) {
+      UI.toast('Не удалось включить микрофон', 'bad');
+    }
+  };
+
+  EG.applyVoice = function (text) {
+    const parsed = MF.quick && MF.quick.parse ? MF.quick.parse(text) : null;
+    if (!parsed) {
+      UI.toast('Не понял сумму в «' + String(text || '').slice(0, 30) + '»', 'bad');
+      return;
+    }
+    const amount = document.getElementById('txAmount');
+    const note = document.getElementById('txNote');
+    if (amount) amount.value = String(parsed.amount);
+    if (note && parsed.note) note.value = parsed.note;
+    const cat = parsed.categoryId || (MF.rules && MF.rules.suggest ? MF.rules.suggest(parsed.note) : '');
+    if (cat) {
+      const chip = document.querySelector('[data-action="tx-cat"][data-id="' + cat + '"]');
+      if (chip) chip.click();
+    }
+    UI.toast('Распознано: ' + MF.money(parsed.amount, { short: true }), 'good');
+  };
+
+  /* ======================= вспомогательное ============================ */
+  EG.summaryLine = function () {
+    const d = MF.hero.daily ? MF.hero.daily() : null;
+    const fill = EG.monthFill();
+    return {
+      daily: d,
+      fill: fill,
+      closed: EG.dayClosed(),
+      chest: EG.chestAvailable(),
+      freeze: EG.canFreeze(),
+      energy: EG.energy()
+    };
   };
 })(window.MF);
 
@@ -13391,7 +14598,9 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     UI.sheet({
       title: isEdit ? 'Операция' : 'Новая операция',
       subtitle: isEdit ? UI.dateLabel(txDraft.date) : 'Запишите, куда ушли или откуда пришли деньги',
-      body: (isEdit ? '': (MF.quick ? MF.quick.templatesHtml(txDraft.type) : '')) + `<div id="txBody">${txBody(txDraft)}</div>`,
+      body: (isEdit ? '': (MF.quick ? MF.quick.templatesHtml(txDraft.type) : '')) +
+        (isEdit ? '' : '<div class="voice-row"><button type="button" class="voice-btn" data-action="voice-input">🎤 Сказать трату</button><span class="tiny">например: «кофе 350»</span></div>') +
+        `<div id="txBody">${txBody(txDraft)}</div>`,
       footer:
         (isEdit ? `<button class="btn btn-ghost btn-sm" data-action="split-open" data-id="${txDraft.id}">Разделить счёт</button>` +
         `<button class="btn btn-danger" data-action="tx-delete" data-id="${tx.id}" style="flex:0 0 52px">${UI.icon('trash', '', 18)}</button>` : '') +
@@ -16729,6 +17938,111 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       tier: 4,
       gold: 75,
       lore: 'Босс. Дышит огнём на бюджет'
+    },
+    {
+      id: 'ghost',
+      name: 'Клиент-невидимка',
+      icon: '👻',
+      hp: 190,
+      armor: 0.04,
+      dodge: 0.35,
+      regen: 0,
+      rage: 0,
+      tier: 2,
+      gold: 26,
+      lore: 'Подписался на год и исчез'
+    },
+    {
+      id: 'taxi',
+      name: 'Таксист-призрак',
+      icon: '🚕',
+      hp: 210,
+      armor: 0.1,
+      dodge: 0.18,
+      regen: 1,
+      rage: 0,
+      tier: 2,
+      gold: 30,
+      lore: 'Считает по двойному тарифу до полуночи'
+    },
+    {
+      id: 'golem',
+      name: 'Панцирный голем',
+      icon: '🗿',
+      hp: 420,
+      armor: 0.26,
+      dodge: 0,
+      regen: 0,
+      rage: 0,
+      growArmor: 0.02,
+      tier: 3,
+      gold: 46,
+      lore: 'Каждый удар делает его только крепче'
+    },
+    {
+      id: 'vampire',
+      name: 'Вампир кэшбэка',
+      icon: '🧛',
+      hp: 360,
+      armor: 0.08,
+      dodge: 0.12,
+      regen: 12,
+      rage: 0,
+      tier: 3,
+      gold: 50,
+      lore: 'Пьёт проценты, обещает вернуть 1 %'
+    },
+    {
+      id: 'zombie',
+      name: 'Доставщик-зомби',
+      icon: '🧟',
+      hp: 460,
+      armor: 0.14,
+      dodge: 0.06,
+      regen: 6,
+      rage: 0.06,
+      tier: 3,
+      gold: 42,
+      lore: 'Приносит то, что вы не заказывали'
+    },
+    {
+      id: 'elemental',
+      name: 'Элементаль инфляции',
+      icon: '🌪️',
+      hp: 560,
+      armor: 0.2,
+      dodge: 0.16,
+      regen: 4,
+      rage: 0.18,
+      tier: 4,
+      gold: 66,
+      lore: 'Тихо забирает покупательную способность'
+    },
+    {
+      id: 'whale',
+      name: 'Ипотечный кит',
+      icon: '🐋',
+      hp: 980,
+      armor: 0.3,
+      dodge: 0.06,
+      regen: 9,
+      rage: 0.1,
+      tier: 5,
+      gold: 120,
+      lore: 'Босс. Плавает в переплатах тридцать лет'
+    },
+    {
+      id: 'peacock',
+      name: 'Синдром богача',
+      icon: '🦚',
+      hp: 1150,
+      armor: 0.24,
+      dodge: 0.2,
+      regen: 6,
+      rage: 0.22,
+      tier: 5,
+      gold: 150,
+      lore: 'Босс. Покупает всё, что блестит, и вам советует'
     }
   ];
 
@@ -16762,7 +18076,9 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
   B.list = function () {
     const h = hero();
     const power = MF.hero.state().power;
-    return ENEMIES.map((def) => {
+    return ENEMIES.slice()
+      .sort((a, b) => a.tier - b.tier)
+      .map((def) => {
       const st = h.battle[def.id] || {};
       const defeated = st.defeated || 0;
       const max = maxHp(def, h);
@@ -16788,6 +18104,11 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
   B.attack = function (id) {
     const def = ENEMIES.find((e) => e.id === id);
     if (!def) return null;
+
+    /* энергия арены: 10 ударов в день */
+    if (MF.engage && !MF.engage.spendEnergy()) {
+      return { noEnergy: true, damage: 0, killed: false, enemy: def, hp: 0, max: 1 };
+    }
     const h = hero();
     const s = MF.hero.state();
 
@@ -16805,14 +18126,19 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       return { miss: true, damage: 0, killed: false, enemy: def, hp: hp, max: max };
     }
 
-    const crit = Math.random() < 0.12;
+    /* эффекты надетых реликвий */
+    const eff = (MF.hero.relicEffects ? MF.hero.relicEffects() : { damage: 0, crit: 0, gold: 0 });
+
+    const crit = Math.random() < 0.12 + (eff.crit || 0);
     let raw = B.baseDamage(s.power) + Math.floor(Math.random() * 5) - 2;
     if (crit) raw = Math.round(raw * 1.8);
-    raw = Math.max(1, raw);
+    raw = Math.max(1, Math.round(raw * (1 + (eff.damage || 0))));
 
     /* броня + ярость на низком HP */
     const raging = def.rage > 0 && hp / max < 0.3;
-    const armor = Math.min(0.85, def.armor + (raging ? def.rage : 0));
+    /* панцирь крепнет с каждым ударом */
+    const grown = Number(st.grow) || 0;
+    const armor = Math.min(0.85, def.armor + grown + (raging ? def.rage : 0));
     let dmg = Math.max(1, Math.round(raw * (1 - armor)));
 
     hp = Math.max(0, hp - dmg);
@@ -16822,21 +18148,34 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     if (!killed && def.regen > 0) hp = Math.min(max, hp + def.regen);
 
     st.hp = hp;
+    if (def.growArmor && !killed) {
+      st.grow = Math.min(0.25, (Number(st.grow) || 0) + def.growArmor);
+    }
     if (killed) {
       st.defeated = (st.defeated || 0) + 1;
       st.hp = null;
+      st.grow = 0;
     }
     h.battle[id] = st;
 
     let loot = null;
     let gold = 0;
     if (killed) {
-      gold = Math.round(def.gold * (1 + (st.defeated - 1) * 0.2));
+      gold = Math.round(def.gold * (1 + (st.defeated - 1) * 0.2) * (1 + (eff.gold || 0)));
       h.bonusGold = (h.bonusGold || 0) + gold;
       /* сначала редкий шанс легендарки, потом обычный лут */
       loot = (MF.hero.rollLegendary && MF.hero.rollLegendary(0.01)) || MF.hero.rollLoot();
-      if (loot.kind === 'item') MF.hero.grantLoot(loot);
+
+      /* выдаём лут любого типа: и предмет, и золото */
+      if (loot) {
+        MF.hero.grantLoot(loot);
+        if (loot.kind === 'gold') gold += Number(loot.amount) || 0;
+      }
+
+      /* фиксируем награду и в состоянии, чтобы она не потерялась */
       st.lastGold = gold;
+      st.totalGold = (Number(st.totalGold) || 0) + gold;
+      if (MF.engage) MF.engage.refillEnergy(2);
     }
     try {
       MF.save();
@@ -16878,7 +18217,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
           `<div class="enemy-card ${x.killed ? 'killed' : ''} ${x.def.tier >= 4 ? 'boss' : ''}">` +
           `<div class="enemy-ico">${e.icon}</div>` +
           `<div class="enemy-body">` +
-          `<div class="enemy-name">${UI.esc(e.name)}${x.def.tier >= 4 ? ' <span class="enemy-boss">босс</span>' : ''}</div>` +
+          `<div class="enemy-name">${UI.esc(e.name)}${x.def.tier >= 4 ? ' <span class="enemy-boss">босс</span>' : ''} <span class="enemy-rank">${'★'.repeat(Math.min(5, x.def.tier))}</span></div>` +
           `<div class="enemy-lore">${UI.esc(e.lore)}</div>` +
           `<div class="enemy-hp"><div style="width:${x.percent}%;background:${tone}"></div></div>` +
           `<div class="enemy-foot"><span>${x.killed ? 'повержен — ' + x.hp + '/' + x.max : x.hp + ' / ' + x.max + ' HP'}</span>` +
@@ -16895,7 +18234,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
 
     return (
       `<div class="section-head" style="margin-top:18px"><h2>Арена</h2>` +
-      `<span class="card-link">сила ${power} · побед ${defeatedTotal}</span></div>` +
+      `<span class="card-link">сила ${power} · ⚡ ${MF.engage ? MF.engage.energy().left : 0} · побед ${defeatedTotal}</span></div>` +
       `<p class="tiny" style="margin:0 2px 10px">Урон — от вашей силы. У врагов есть броня, уклонение и регенерация; у боссов включается ярость. Победа даёт золото и лут, враг возвращается крепче.</p>` +
       cards
     );
@@ -16903,6 +18242,11 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
 
   B.resultSheet = function (res) {
     if (!res) return;
+    if (res.noEnergy) {
+      UI.toast('⚡ Энергия кончилась — 10 ударов в день, сила вернётся завтра', 'bad');
+      MF.App.render();
+      return;
+    }
     if (res.miss) {
       UI.toast('Промах! Враг уклонился', 'bad');
       MF.App.render();
@@ -16920,7 +18264,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       loot && loot.kind === 'gold'
         ? '+ ' + loot.amount + ' 🪙 золота'
         : loot && loot.item
-          ? loot.item.icon + ' ' + loot.item.name
+          ? loot.item.icon + ' ' + loot.item.name + ' · ' + MF.battle.rarityName(loot.rarity)
           : 'золото и слава';
 
     UI.sheet({
@@ -16931,6 +18275,11 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
         `<div class="loot-ico">${res.enemy.icon}</div>` +
         `<div class="loot-name">+${res.gold} 🪙</div>` +
         `<div class="loot-sub">${lootText}</div>` +
+        (loot && loot.effect ? `<div class="loot-effect">${UI.esc(loot.effect.text)}</div>` : '') +
+        `</div>` +
+        `<div class="extra-box" style="margin-top:12px">` +
+        `<div class="extra-row"><span>Зачислено</span><b>+${res.gold} 🪙</b></div>` +
+        `<div class="extra-row"><span>В казне сейчас</span><b>${MF.num(MF.hero.state().gold)} 🪙</b></div>` +
         `</div>` +
         `<p class="tiny" style="margin-top:12px">Враг вернётся с +45% HP и большей наградой.</p>`,
       footer: `<button class="btn btn-primary" data-action="sheet-close">Отлично</button>`,
@@ -17118,6 +18467,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       days: streak,
       visitStreak: visits.streak,
       visitXp: visitXp,
+      dailyXp: Number((MF.state.hero || {}).dailyXp) || 0,
       challengesDone: done.length
     };
   };
@@ -17147,6 +18497,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       agi: 12,
       int: 14,
       ref: 'Звёздные войны',
+      effect: { id: 'damage', value: 0.2, text: '+20% урона' },
       flavor: '«Это не игрушка». В магазине, правда, было написано иначе.'
     },
     {
@@ -17158,6 +18509,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       agi: 40,
       int: 12,
       ref: 'Marvel',
+      effect: { id: 'gold', value: 0.15, text: '+15% золота с побед' },
       flavor: '«Я могу так экономить весь день». — сказал он и ушёл на распродажу.'
     },
     {
@@ -17169,6 +18521,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       agi: 8,
       int: 34,
       ref: 'Звёздные войны',
+      effect: { id: 'crit', value: 0.08, text: '+8% шанс крита' },
       flavor: '«Я нахожу отсутствие накоплений… удручающим».'
     },
     {
@@ -17180,6 +18533,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       agi: 52,
       int: 6,
       ref: 'Sonic the Hedgehog',
+      effect: { id: 'luck', value: 0.12, text: '+12% шанс реликвии' },
       flavor: 'Быстрее, чем доставка за 15 минут. И это уже достижение.'
     },
     {
@@ -17191,6 +18545,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       agi: 8,
       int: 56,
       ref: 'Властелин колец',
+      effect: { id: 'gold', value: 0.25, text: '+25% золота с побед' },
       flavor: 'Одно кольцо, чтобы править бюджетом. И одно, чтобы найти его в отчёте.'
     },
     {
@@ -17202,6 +18557,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       agi: 20,
       int: 8,
       ref: 'Ведьмак',
+      effect: { id: 'damage', value: 0.15, text: '+15% урона' },
       flavor: 'На «мелочь в кармане» не реагирует — только на крупные траты.'
     },
     {
@@ -17213,6 +18569,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       agi: 12,
       int: 36,
       ref: 'Super Mario',
+      effect: { id: 'luck', value: 0.1, text: '+10% шанс реликвии' },
       flavor: 'Одна лишняя жизнь в бюджете. Не злоупотребляйте.'
     },
     {
@@ -17224,6 +18581,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       agi: 10,
       int: 40,
       ref: 'Фильмы про ограбления',
+      effect: { id: 'gold', value: 0.3, text: '+30% золота с побед' },
       flavor: '«Это не мои деньги». Классика жанра — как и перерасход.'
     }
   ];
@@ -17248,25 +18606,297 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       /* обычная вещь из слота или легендарка того же слота */
       const normal = slot.items.find((x) => x.id === wanted) || null;
       const legend = normal ? null : LEGENDARY.find((x) => x.id === wanted && x.slot === slot.id) || null;
-      const item = normal || legend || slot.items[0];
+      const base = normal || legend || slot.items[0];
+
+      /* копия: иначе ковка меняла бы сами предметы в списке */
+      const item = Object.assign({}, base);
+      const forge = forgeOf(h, slot.id, item);
+
+      item.tier = slot.items.indexOf(base); /* -1 у легендарки */
+      item.legendary = slot.items.indexOf(base) < 0;
+      item.cost = Number(base.cost) || 0;
+      /* прибавка только к тем характеристикам, что уже есть у вещи */
+      item.str = (Number(base.str) || 0) + (Number(base.str) > 0 ? forge : 0);
+      item.agi = (Number(base.agi) || 0) + (Number(base.agi) > 0 ? forge : 0);
+      item.int = (Number(base.int) || 0) + (Number(base.int) > 0 ? forge : 0);
+      item.forge = forge;
 
       out[slot.id] = item;
-      out[slot.id].tier = slot.items.indexOf(item); /* -1 у легендарки */
-      out[slot.id].legendary = slot.items.indexOf(item) < 0;
-      /* у легендарки нет цены — иначе сумма превращалась в NaN */
-      out[slot.id].cost = Number(item.cost) || 0;
-      out[slot.id].str = Number(item.str) || 0;
-      out[slot.id].agi = Number(item.agi) || 0;
-      out[slot.id].int = Number(item.int) || 0;
     });
     return out;
+  }
+
+  /* ---------------------------- кузница -------------------------------- */
+  const FORGE_MAX = 5;
+
+  function forgeState(h) {
+    if (!h.forge || typeof h.forge !== 'object') h.forge = {};
+    if (typeof h.forgeSpent !== 'number') h.forgeSpent = 0;
+    return h.forge;
+  }
+
+  /* уровень ковки конкретной вещи в слоте */
+  function forgeOf(h, slotId, item) {
+    const f = forgeState(h)[slotId];
+    if (!f || f.itemId !== item.id) return 0;
+    return Math.max(0, Math.min(FORGE_MAX, Number(f.level) || 0));
+  }
+
+  /* качество вещи по её месту в слоте */
+  function itemQuality(item, slot) {
+    /* вещь приходит копией — ищем по id, а не по ссылке */
+    const idx = slot.items.findIndex(function (x) {
+      return x.id === item.id;
+    });
+    const names = ['Обычный', 'Необычный', 'Редкий', 'Эпический', 'Легендарный'];
+    const mult = [1, 1.15, 1.3, 1.5, 1.7];
+    const i = idx < 0 ? 4 : Math.min(4, idx);
+    return { name: names[i], mult: mult[i], idx: i };
+  }
+
+  H.forgeMax = FORGE_MAX;
+
+  /* цена следующего уровня ковки */
+  H.forgeCost = function (slotId) {
+    const h = hero();
+    const slot = SLOTS.find(function (x) {
+      return x.id === slotId;
+    });
+    if (!slot) return null;
+
+    const item = equipped(h)[slotId];
+    if (!item) return null;
+
+    const level = Number(item.forge) || 0;
+    if (level >= FORGE_MAX) return { level: level, max: true, cost: 0 };
+
+    const q = itemQuality(item, slot);
+    const base = Number(item.cost) > 0 ? Number(item.cost) : 40;
+    const cost = Math.max(50, Math.round(base * 0.35 * (level + 1) * q.mult));
+
+    return { level: level, max: false, cost: cost, quality: q.name };
+  };
+
+  /* улучшить снаряжение в слоте */
+  H.forgeUp = function (slotId) {
+    const h = hero();
+    const st = H.state();
+    const info = H.forgeCost(slotId);
+    if (!info || info.max) return { ok: false, reason: 'max' };
+
+    /* бесплатный удар молота: раз в день */
+    const freeHammer = MF.engage && MF.engage.hammerAvailable && MF.engage.hammerAvailable();
+    if (freeHammer) {
+      const slotFree = SLOTS.find(function (x) {
+        return x.id === slotId;
+      });
+      const itemFree = equipped(h)[slotId];
+      const f2 = forgeState(h);
+      f2[slotId] = { itemId: itemFree.id, level: info.level + 1 };
+      MF.engage.takeHammer();
+      save();
+      return { ok: true, level: info.level + 1, cost: 0, free: true, name: itemFree.name, slot: slotFree.name };
+    }
+
+    if (st.gold < info.cost) return { ok: false, reason: 'gold', cost: info.cost };
+
+    const slot = SLOTS.find(function (x) {
+      return x.id === slotId;
+    });
+    const item = equipped(h)[slotId];
+    const f = forgeState(h);
+
+    f[slotId] = { itemId: item.id, level: info.level + 1 };
+    h.forgeSpent = (Number(h.forgeSpent) || 0) + info.cost;
+    save();
+
+    return { ok: true, level: info.level + 1, cost: info.cost, name: item.name, slot: slot.name };
+  };
+
+  /* сводка для экрана */
+  H.forgeSummary = function () {
+    const h = hero();
+    const eq = equipped(h);
+    const rows = SLOTS.filter(function (slot) {
+      /* «без амулета» и другие пустые слоты улучшать нечего */
+      const it = eq[slot.id];
+      return !(it && (Number(it.str) || 0) + (Number(it.agi) || 0) + (Number(it.int) || 0) === 0);
+    }).map(function (slot) {
+      const item = eq[slot.id];
+      const info = H.forgeCost(slot.id);
+      return {
+        slotId: slot.id,
+        slotName: slot.name,
+        item: item,
+        level: Number(item.forge) || 0,
+        max: FORGE_MAX,
+        cost: info ? info.cost : 0,
+        isMax: !!(info && info.max),
+        quality: itemQuality(item, slot).name
+      };
+    });
+    const total = rows.reduce(function (sum, r) {
+      return sum + r.level;
+    }, 0);
+    return { rows: rows, total: total, max: FORGE_MAX * rows.length, slots: rows.length };
+  };
+
+  /* шторка кузницы */
+  H.openForge = function () {
+    const st = H.state();
+    const info = H.forgeSummary();
+    const gold = st.gold;
+
+    const rows = info.rows
+      .map(function (r) {
+        const dots = Array.from({ length: r.max })
+          .map(function (_, i) {
+            return '<i class="forge-dot ' + (i < r.level ? 'on' : '') + '"></i>';
+          })
+          .join('');
+
+        const can = !r.isMax && gold >= r.cost;
+        const btn = r.isMax
+          ? '<span class="forge-max">максимум</span>'
+          : '<button class="btn btn-primary btn-sm" data-action="forge-up" data-id="' + r.slotId + '"' +
+            (can ? '' : ' disabled') + '>' + (can ? 'Улучшить · ' + MF.num(r.cost) + ' 🪙' : MF.num(r.cost) + ' 🪙') +
+            '</button>';
+
+        return (
+          '<div class="forge-row">' +
+          '<span class="forge-ico">' + r.item.icon + '</span>' +
+          '<div class="forge-body">' +
+          '<div class="forge-name">' + UI.esc(r.item.name) +
+          '<span class="forge-q">' + r.quality + '</span></div>' +
+          '<div class="forge-dots">' + dots + '<span class="tiny">+' + r.level + '</span></div>' +
+          '</div>' +
+          btn +
+          '</div>'
+        );
+      })
+      .join('');
+
+    UI.sheet({
+      title: '🔨 Кузница',
+      subtitle: (MF.engage && MF.engage.hammerAvailable && MF.engage.hammerAvailable()
+        ? 'сегодня бесплатный удар молота'
+        : 'улучшайте надетое снаряжение'),
+      body:
+        '<div class="forge-gold">В казне <b>' + MF.num(gold) + ' 🪙</b></div>' +
+        rows +
+        '<p class="tiny" style="margin-top:12px">Каждый уровень даёт +1 к характеристикам вещи. ' +
+        'При смене вещи в слоте улучшения сбрасываются.</p>',
+      wide: true
+    });
+  };
+
+  /* ---------------------- задание дня ---------------------------------- */
+  const DAILY_TARGET = 3;
+
+  function dayCount(iso) {
+    return (MF.state.transactions || []).filter(function (t) {
+      return t.type === 'expense' && String(t.date).slice(0, 10) === iso;
+    }).length;
+  }
+
+  H.dailyTarget = DAILY_TARGET;
+
+  H.daily = function () {
+    const h = hero();
+    const today = MF.todayISO();
+    const count = dayCount(today);
+    const mark = h.daily && h.daily.date === today ? h.daily : null;
+    let streak = 0;
+    try {
+      streak = MF.retention ? MF.retention.records().streak : 0;
+    } catch (e) {}
+
+    const sum = (MF.state.transactions || []).reduce(function (acc, t) {
+      if (t.type !== 'expense' || String(t.date).slice(0, 10) !== today) return acc;
+      return acc + (Number(t.amount) || 0);
+    }, 0);
+
+    let sumTarget = 1500;
+    try {
+      if (MF.engage && MF.engage.sumTarget) sumTarget = MF.engage.sumTarget();
+    } catch (e) {}
+
+    const done = count >= DAILY_TARGET || sum >= sumTarget;
+    /* день под угрозой: серия есть, а сегодня пусто — награда двойная */
+    const risk = count === 0 && streak >= 3;
+
+    return {
+      date: today,
+      target: DAILY_TARGET,
+      count: count,
+      sum: sum,
+      sumTarget: sumTarget,
+      done: done,
+      claimed: !!(mark && mark.claimed),
+      streak: streak,
+      risk: risk,
+      bonus: (10 + Math.min(7, streak) * 3) * (risk ? 2 : 1)
+    };
+  };
+
+  /* начисление за закрытый день; вызывается при каждой трате */
+  H.onTx = function (tx) {
+    if (!tx || tx.type !== 'expense') return null;
+    const d = H.daily();
+    if (!d.done || d.claimed) return null;
+
+    const h = hero();
+    const xp = 12;
+    h.bonusGold = (Number(h.bonusGold) || 0) + d.bonus;
+    h.dailyXp = (Number(h.dailyXp) || 0) + xp;
+    h.daily = { date: d.date, claimed: true };
+    h.dailyDone = (Number(h.dailyDone) || 0) + 1;
+
+    /* идеальная неделя: 7 дней подряд с записями — бонус раз в неделю */
+    let week = null;
+    try {
+      if (MF.retention && MF.retention.records().daysLast30 >= 7) {
+        const w = weekKey(d.date);
+        if (h.weekBonus !== w && perfectWeek()) {
+          h.weekBonus = w;
+          h.bonusGold += 60;
+          week = 60;
+        }
+      }
+    } catch (e) {}
+
+    save();
+    return { gold: d.bonus, xp: xp, week: week, day: d.date };
+  };
+
+  function weekKey(iso) {
+    const d = new Date(iso + 'T00:00:00');
+    const day = (d.getDay() + 6) % 7;
+    d.setDate(d.getDate() - day);
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+
+  /* все 7 дней текущей недели закрыты тратами */
+  function perfectWeek() {
+    const now = new Date();
+    const monday = new Date(now);
+    monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+    let filled = 0;
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(monday);
+      d.setDate(monday.getDate() + i);
+      if (d > now) break;
+      const iso = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+      if (dayCount(iso) > 0) filled++;
+    }
+    return filled >= 7;
   }
 
   H.state = function () {
     const st = MF.state;
     const h = hero();
     const xp = H.xpBreakdown();
-    const total = xp.tx + xp.achievements + xp.challenges + xp.goals + xp.streak + (xp.visitXp || 0);
+    const total = xp.tx + xp.achievements + xp.challenges + xp.goals + xp.streak + (xp.visitXp || 0) + (xp.dailyXp || 0);
     const lvl = H.levelFromXp(total);
 
     const eq = equipped(h);
@@ -17288,13 +18918,27 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       int += eq[slot.id].int || 0;
     });
 
+    /* выбитые вещи добавляют сверху, не заменяя основное снаряжение */
+    const extras = extrasBonus(h);
+    str += extras.str;
+    agi += extras.agi;
+    int += extras.int;
+
+    /* бонус за собранные наборы реликвий */
+    if (MF.engage && MF.engage.setBonus) {
+      const setB = MF.engage.setBonus();
+      str += setB.str || 0;
+      agi += setB.agi || 0;
+      int += setB.int || 0;
+    }
+
     const earnedGold =
       Object.keys(st.achievements || {}).length * 15 +
       xp.challengesDone * 45 +
       (st.goals || []).filter((g) => g.target > 0 && MF.goalSaved(g) >= g.target).length * 200 +
       Math.floor(xp.tx / 10);
 
-    const gold = Math.max(0, Math.round((Number(earnedGold) || 0) + (Number(h.bonusGold) || 0) - costs));
+    const gold = Math.max(0, Math.round((Number(earnedGold) || 0) + (Number(h.bonusGold) || 0) - costs - (Number(h.forgeSpent) || 0)));
 
     /* сундуки: за уровни и за пройденные челленджи */
     const chestsTotal = lvl.level - 1 + xp.challengesDone;
@@ -17303,7 +18947,12 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     const title = TITLES.filter((t) => lvl.level >= t.level).pop() || TITLES[0];
     const power = Math.round(str * 2 + agi * 1.5 + int * 1.5);
 
+    const daily = H.daily();
+
     return {
+      daily: daily,
+      worn: wornState(h).slice(),
+      extras: { str: extras.str, agi: extras.agi, int: extras.int },
       level: lvl.level,
       inLevel: lvl.inLevel,
       need: lvl.need,
@@ -17387,13 +19036,20 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
   };
 
   /* ----------------------------- лут ---------------------------------- */
+  /* качество вещей: от обычного к мифическому */
   const RARITY = [
-    { id: 'common', name: 'обычный', color: '#94a3b8' },
-    { id: 'rare', name: 'редкий', color: '#4cc3ff' },
-    { id: 'epic', name: 'эпический', color: '#b06bff' },
-    { id: 'legend', name: 'легендарный', color: '#ffb020' },
-    { id: 'mythic', name: 'ЛЕГЕНДАРНЫЙ', color: '#ffd166' }
+    { id: 'common', name: 'Обычный', short: 'Обычн.', color: '#94a3b8', weight: 52, tier: 1 },
+    { id: 'uncommon', name: 'Необычный', short: 'Необычн.', color: '#43d18b', weight: 27, tier: 2 },
+    { id: 'rare', name: 'Редкий', short: 'Редкий', color: '#4cc3ff', weight: 13, tier: 3 },
+    { id: 'epic', name: 'Эпический', short: 'Эпич.', color: '#b06bff', weight: 6, tier: 4 },
+    { id: 'legend', name: 'Легендарный', short: 'Легенд.', color: '#ffb020', weight: 1.6, tier: 5 },
+    { id: 'mythic', name: 'Мифический', short: 'Мифич.', color: '#ffd166', weight: 0.4, tier: 6 }
   ];
+
+  const RARITY_RANK = {};
+  RARITY.forEach(function (r, i) {
+    RARITY_RANK[r.id] = i;
+  });
 
 
   /* ------------------------ серия заходов ------------------------------ */
@@ -17476,7 +19132,28 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     return (h.inventory || []).some((x) => x.itemId === itemId);
   }
 
-  H.rollLegendary = function (chance) {
+    /* выбор качества по весам: boost сдвигает шансы к редкому */
+  H.rollRarity = function (boost) {
+    const k = typeof boost === 'number' && boost > 0 ? boost : 0;
+    const pool = RARITY.filter(function (r) {
+      return r.id !== 'mythic';
+    }).map(function (r) {
+      return { id: r.id, weight: r.weight * (1 + k * (r.tier - 1)) };
+    });
+
+    const total = pool.reduce(function (sum, r) {
+      return sum + r.weight;
+    }, 0);
+    let roll = Math.random() * total;
+
+    for (let i = 0; i < pool.length; i++) {
+      roll -= pool[i].weight;
+      if (roll <= 0) return pool[i].id;
+    }
+    return 'common';
+  };
+
+H.rollLegendary = function (chance) {
     const p = typeof chance === 'number' ? chance : 0.03;
     if (Math.random() >= p) return null;
     const pool = LEGENDARY.filter((x) => !ownedLegendary(x.id));
@@ -17488,37 +19165,67 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       slotName: (SLOTS.find((s) => s.id === item.slot) || {}).name || 'Снаряжение',
       item: item,
       rarity: 'mythic',
-      legendary: true
+      legendary: true,
+      effect: item.effect || null
     };
   };
 
-  function pickLoot() {
-    /* 3% — легендарная вещь */
-    const leg = H.rollLegendary(0.03);
-    if (leg) return leg;
-
-    /* 55% — золото, 45% — предмет */
-    if (Math.random() < 0.55) {
-      const amount = 12 + Math.floor(Math.random() * 12) * 6;
-      return { kind: 'gold', amount: amount, rarity: amount > 60 ? 'rare' : 'common' };
-    }
+  /* предмет выпал: подбираем вещь под уровень качества */
+  function itemOfRarity(rarityId) {
     const slot = SLOTS[Math.floor(Math.random() * SLOTS.length)];
-    const idx = 1 + Math.floor(Math.random() * (slot.items.length - 1));
+    const rar = RARITY.find(function (r) {
+      return r.id === rarityId;
+    }) || RARITY[0];
+
+    /* чем выше качество, тем лучше вещь внутри слота */
+    const maxIdx = slot.items.length - 1;
+    const idx = Math.max(1, Math.min(maxIdx, rar.tier));
     const item = slot.items[idx];
-    const rarity = idx >= 4 ? 'legend' : idx === 3 ? 'epic' : idx === 2 ? 'rare' : 'common';
-    return { kind: 'item', slot: slot.id, slotName: slot.name, item: item, rarity: rarity };
+
+    return {
+      kind: 'item',
+      slot: slot.id,
+      slotName: slot.name,
+      item: item,
+      rarity: rar.id
+    };
+  }
+
+  function pickLoot(opts) {
+    const o = opts || {};
+    /* обычный шанс выпадения вещи — 18%, в сундуке выше */
+    let itemChance = typeof o.itemChance === 'number' ? o.itemChance : 0.18;
+    /* удача от реликвий повышает шанс выпадения */
+    try {
+      const eff = H.relicEffects();
+      itemChance = Math.min(1, itemChance * (1 + (eff.luck || 0)));
+    } catch (e) {}
+
+    if (Math.random() < itemChance) {
+      /* мифическая вещь — только из уникального пула */
+      if (Math.random() < 0.004) {
+        const mythic = H.rollLegendary(1);
+        if (mythic) return mythic;
+      }
+      return itemOfRarity(H.rollRarity(o.boost || 0));
+    }
+
+    /* иначе — золото */
+    const amount = 10 + Math.floor(Math.random() * 10) * 5;
+    return { kind: 'gold', amount: amount, rarity: amount > 45 ? 'rare' : 'common' };
   }
 
   /* выдать лут наружу (используется в бою) */
-  H.rollLoot = function () {
-    return pickLoot();
+  H.rollLoot = function (opts) {
+    return pickLoot(opts);
   };
 
   H.grantLoot = function (loot) {
     if (!loot || !loot.kind) return null;
     const h = hero();
     if (loot.kind === 'gold') {
-      h.bonusGold += loot.amount;
+      h.bonusGold = (Number(h.bonusGold) || 0) + (Number(loot.amount) || 0);
+      save();
       return loot;
     }
     h.inventory.push({
@@ -17529,6 +19236,15 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       name: loot.item.name,
       icon: loot.item.icon,
       rarity: loot.rarity,
+      /* статы выбитой вещи — её вклад как доп. предмета */
+      bonus: {
+        str: Number(loot.item.str) || 0,
+        agi: Number(loot.item.agi) || 0,
+        int: Number(loot.item.int) || 0
+      },
+      effect: loot.effect || loot.item.effect || null,
+      ref: loot.item.ref || '',
+      flavor: loot.item.flavor || '',
       at: MF.todayISO()
     });
     if (h.inventory.length > 60) h.inventory = h.inventory.slice(-60);
@@ -17545,7 +19261,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     const h = hero();
     h.chestsOpened += 1;
 
-    const loot = pickLoot();
+    const loot = pickLoot({ itemChance: 1, boost: 1.4 });
     if (loot.kind === 'gold') {
       h.bonusGold += loot.amount;
     } else {
@@ -17596,13 +19312,110 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     return parts.join(' · ');
   }
 
+  /* ------------------ дополнительные (выбитые) вещи -------------------- */
+  const EXTRA_LIMIT = 4;
+
+  function wornState(h) {
+    if (!Array.isArray(h.worn)) h.worn = [];
+    /* чистим ссылки на пропавшие предметы */
+    h.worn = h.worn.filter(function (id) {
+      return (h.inventory || []).some(function (x) {
+        return x.id === id;
+      });
+    });
+    return h.worn;
+  }
+
+  /* статы всех надетых доп. вещей */
+  /* статы предмета: сохранённые или из списка слотов (для старых записей) */
+  function invBonus(x) {
+    if (x.bonus) return x.bonus;
+    const slot = SLOTS.find(function (sl) {
+      return sl.id === x.slot;
+    });
+    const item = slot && slot.items.find(function (it) {
+      return it.id === x.itemId;
+    });
+    return {
+      str: Number(item && item.str) || 0,
+      agi: Number(item && item.agi) || 0,
+      int: Number(item && item.int) || 0
+    };
+  }
+
+  function extrasBonus(h) {
+    const out = { str: 0, agi: 0, int: 0, items: [] };
+    const inv = h.inventory || [];
+    wornState(h).forEach(function (id) {
+      const x = inv.find(function (y) {
+        return y.id === id;
+      });
+      if (!x) return;
+      const b = invBonus(x);
+      out.str += Number(b.str) || 0;
+      out.agi += Number(b.agi) || 0;
+      out.int += Number(b.int) || 0;
+      out.items.push(x);
+    });
+    return out;
+  }
+
+  /* суммарные эффекты надетых реликвий */
+  H.relicEffects = function () {
+    const out = { damage: 0, crit: 0, gold: 0, luck: 0, list: [] };
+    const h = hero();
+    wornState(h).forEach(function (id) {
+      const x = (h.inventory || []).find(function (y) {
+        return y.id === id;
+      });
+      if (!x || !x.effect) return;
+      const key = x.effect.id;
+      if (out[key] == null) return;
+      out[key] += Number(x.effect.value) || 0;
+      out.list.push({ name: x.name, text: x.effect.text });
+    });
+    return out;
+  };
+
+  H.relicName = function (slotId) {
+    const names = {
+      weapon: 'Клинки',
+      armor: 'Обереги',
+      helmet: 'Венцы',
+      boots: 'Пути',
+      amulet: 'Амулеты'
+    };
+    return names[slotId] || 'Прочее';
+  };
+
+  H.extraLimit = EXTRA_LIMIT;
+  H.extras = function () {
+    return extrasBonus(hero());
+  };
+
   H.wear = function (invId) {
     const h = hero();
     const inv = h.inventory.find((x) => x.id === invId);
     if (!inv) return;
-    h.slots[inv.slot] = inv.itemId;
-    save();
-    UI.toast(inv.icon + ' ' + inv.name + ' — надето', 'good');
+
+    /* выбитые вещи только дополняют основное снаряжение */
+    const worn = wornState(h);
+    const idx = worn.indexOf(invId);
+
+    if (idx >= 0) {
+      worn.splice(idx, 1);
+      save();
+      UI.toast(inv.icon + ' ' + inv.name + ' — реликвия убрана', '');
+    } else {
+      if (worn.length >= EXTRA_LIMIT) {
+        UI.toast('Можно взять не больше ' + EXTRA_LIMIT + ' реликвий', 'bad');
+        return;
+      }
+      worn.push(invId);
+      save();
+      UI.toast(inv.icon + ' ' + inv.name + ' — реликвия взята', 'good');
+    }
+
     if (MF.App && MF.App.render) MF.App.render();
   };
 
@@ -17620,6 +19433,89 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     );
   }
 
+  /* задание дня на экране героя */
+  /* сундук за вход, магазин и наборы реликвий */
+  function engageCards() {
+    if (!MF.engage) return '';
+    const chest = MF.engage.chestAvailable();
+    const sets = MF.engage.sets();
+    const setLine = sets
+      .map(function (s) {
+        return '<span class="set-chip ' + (s.done ? 'done' : '') + '">' + s.name + ' ' + s.count + '/' + s.need + '</span>';
+      })
+      .join('');
+
+    return (
+      '<div class="card engage-card">' +
+      '<div class="engage-row">' +
+      (chest
+        ? '<button class="btn btn-primary btn-sm" data-action="daily-chest">🎁 Сундук за вход</button>'
+        : '<span class="tiny">🎁 Сундук открыт — завтра новый</span>') +
+      '<button class="btn btn-ghost btn-sm" data-action="shop-open">🛒 Магазин</button>' +
+      '<button class="btn btn-ghost btn-sm" data-action="quiz-open">🎲 Квиз' +
+        (MF.engage.quizAvailable() ? '' : ' · завтра') + '</button>' +
+      '</div>' +
+      (setLine ? '<div class="set-row">' + setLine + '</div>' : '') +
+      '</div>'
+    );
+  }
+
+  function dailyCard() {
+    const d = H.daily();
+    const left = Math.max(0, d.target - d.count);
+    const pct = d.done ? 100 : Math.min(99, Math.round((d.count / d.target) * 100));
+    const sumPct = d.sumTarget ? Math.min(100, Math.round((d.sum / d.sumTarget) * 100)) : 0;
+    const fill = MF.engage ? MF.engage.monthFill() : { pct: 0 };
+    const ch = MF.engage ? MF.engage.challengeProgress() : null;
+
+    return (
+      '<div class="card daily-card ' + (d.done ? 'done' : '') + '">' +
+      '<div class="card-head"><span class="card-title">' + (d.done ? '✅ Задание дня выполнено' : '🎯 Задание дня') + '</span>' +
+      '<span class="card-link">' + (d.done && d.claimed ? '+' + d.bonus + ' 🪙' : d.target + ' траты или ' + MF.money(d.sumTarget, { short: true })) + '</span></div>' +
+      UI.progress(pct, d.done ? 'var(--green)' : '#7c8cff') +
+      '<div class="tiny" style="margin-top:6px">' +
+      (d.done
+        ? d.claimed
+          ? 'Серия ' + d.streak + ' дн. · завтра новое задание'
+          : 'Запишите: +' + d.bonus + ' 🪙 и +12 XP'
+        : 'Осталось ' + left + ' ' + MF.plural(left, 'запись', 'записи', 'записей') +
+          ' · сумма ' + MF.money(d.sum, { short: true }) + ' из ' + MF.money(d.sumTarget, { short: true })) +
+      '</div>' +
+      (d.risk ? '<div class="tiny daily-risk">🔥 Серия под угрозой — сегодня награда двойная</div>' : '') +
+      '<div class="daily-actions">' +
+      (MF.engage && !MF.engage.dayClosed()
+        ? '<button class="btn btn-ghost btn-sm" data-action="close-day">Закрыть день</button>'
+        : '<span class="tiny daily-ok">✓ день закрыт</span>') +
+      (MF.engage && MF.engage.canFreeze()
+        ? '<button class="btn btn-ghost btn-sm" data-action="freeze-streak">Заморозить серию' +
+          (MF.engage.freezeCost() > 0 ? ' · ' + MF.engage.freezeCost() + ' 🪙' : ' · бесплатно') + '</button>'
+        : '') +
+      '<button class="btn btn-ghost btn-sm" data-action="review-open">Разбор от Фина</button>' +
+      '</div>' +
+      '<div class="tiny" style="margin-top:8px">Полнота месяца: ' + fill.pct + '% дней' +
+      (ch ? ' · челлендж: ' + ch.pct + '%' : '') +
+      (MF.engage && MF.engage.missingDays().length
+        ? ' · <button class="link-btn" data-action="backfill">пропуски: ' + MF.engage.missingDays().length + '</button>'
+        : '') +
+      '</div>' +
+      '</div>'
+    );
+  }
+
+  function forgeCard() {
+    const info = H.forgeSummary();
+    if (!info) return '';
+    const ready = info.total;
+
+    return (
+      '<div class="card forge-card" data-action="forge-open" style="cursor:pointer">' +
+      '<div class="card-head"><span class="card-title">🔨 Кузница</span>' +
+      '<span class="card-link">улучшено ' + ready + ' из ' + info.max + '</span></div>' +
+      '<div class="tiny">Улучшайте надетое снаряжение за золото: каждый уровень +1 к характеристикам.</div>' +
+      '</div>'
+    );
+  }
+
   function slotCard(slot, item, next, gold) {
     const price = next ? next.cost - item.cost : 0;
     const can = next && gold >= price;
@@ -17628,7 +19524,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       `<div class="hero-item ${isLeg ? 'leg' : ''}">` +
       `<div class="hero-item-ico">${item.icon}</div>` +
       `<div class="hero-item-body">` +
-      `<div class="hero-item-name">${UI.esc(item.name)}${isLeg ? ' <span class="leg-tag">легендарная</span>' : ''}</div>` +
+      `<div class="hero-item-name">${UI.esc(item.name)}${isLeg ? ' <span class="leg-tag">легендарная</span>' : ''}${item.forge ? ' <span class="forge-tag">+' + item.forge + '</span>' : ''}</div>` +
       `<div class="hero-item-bonus">${rarityText(item) || 'без бонусов'}</div>` +
       (isLeg
         ? `<div class="leg-flavor small"><div class="leg-text">${UI.esc(item.flavor)}</div><div class="leg-ref">отсылка: ${UI.esc(
@@ -17783,20 +19679,71 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       );
     }).join('');
 
+    /* коллекция по категориям: оружие, доспех, шлем, обувь, амулет */
+    function invItem(x) {
+      const r = RARITY.find((y) => y.id === x.rarity) || RARITY[0];
+      const worn = (s.worn || []).indexOf(x.id) >= 0;
+      const mythic = r.id === 'mythic';
+      return (
+        `<button class="inv-item ${worn ? 'worn' : ''} ${mythic ? 'mythic' : ''}" data-action="hero-wear" data-id="${x.id}" ` +
+        `data-rarity="${r.id}" style="border-color:${r.color}66" title="${UI.esc(x.name)} · ${r.name}${x.ref ? ' · отсылка: ' + UI.esc(x.ref) : ''}">` +
+        `<span class="inv-dot" style="background:${r.color}"></span>` +
+        `<span class="inv-ico">${x.icon}</span>` +
+        `<span class="inv-name">${UI.esc(x.name)}</span>` +
+        (x.effect ? `<span class="inv-effect">${UI.esc(x.effect.text)}</span>` : `<span class="inv-rar" style="color:${r.color}">${r.short}</span>`) +
+        `</button>`
+      );
+    }
+
+    function invCategories() {
+      const bySlot = {};
+      s.inventory.forEach(function (x) {
+        const key = x.slot || 'other';
+        if (!bySlot[key]) bySlot[key] = [];
+        bySlot[key].push(x);
+      });
+
+      const order = SLOTS.map(function (sl) {
+        return { id: sl.id, name: sl.name };
+      }).concat([{ id: 'other', name: 'Прочее' }]);
+
+      return order
+        .filter(function (cat) {
+          return bySlot[cat.id] && bySlot[cat.id].length;
+        })
+        .map(function (cat) {
+          const items = bySlot[cat.id].slice().sort(function (a, b) {
+            return (RARITY_RANK[b.rarity] || 0) - (RARITY_RANK[a.rarity] || 0);
+          });
+          return (
+            '<div class="inv-cat">' +
+            '<div class="inv-cat-head"><span>' + UI.esc(H.relicName(cat.id) === 'Прочее' ? cat.name : H.relicName(cat.id)) + '</span>' +
+            '<span class="tiny">' + items.length + '</span></div>' +
+            '<div class="inv-grid">' + items.map(invItem).join('') + '</div>' +
+            '</div>'
+          );
+        })
+        .join('');
+    }
+
+    const invCats = (function () {
+      const keys = {};
+      s.inventory.forEach(function (x) {
+        keys[x.slot || 'other'] = true;
+      });
+      return Object.keys(keys).length;
+    })();
+
+    const invLegend =
+      '<div class="inv-legend">' +
+      RARITY.map(function (r) {
+        return '<span class="inv-legend-item"><i style="background:' + r.color + '"></i>' + r.short + '</span>';
+      }).join('') +
+      '</div>';
+
     const inv = s.inventory.length
-      ? `<div class="inv-grid">${s.inventory
-          .slice(0, 24)
-          .map((x) => {
-            const r = RARITY.find((y) => y.id === x.rarity) || RARITY[0];
-            const worn = s.eq[x.slot] && s.eq[x.slot].id === x.itemId;
-            return (
-              `<button class="inv-item ${worn ? 'worn' : ''}" data-action="hero-wear" data-id="${x.id}" ` +
-              `style="border-color:${r.color}55" title="${UI.esc(x.name)}">` +
-              `<span class="inv-ico">${x.icon}</span><span class="inv-name">${UI.esc(x.name)}</span></button>`
-            );
-          })
-          .join('')}</div>`
-      : `<p class="tiny">Пока пусто — открывайте сундуки.</p>`;
+      ? invLegend + invCategories()
+      : `<p class="tiny">Реликвии выпадают с арены и из сундуков. Они дают бонусы сверх снаряжения.</p>`;
 
     return (
       `<div class="hero-stage">` +
@@ -17817,6 +19764,8 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
         : `<button class="btn btn-ghost btn-block loot-btn" disabled>🎁 Сундуков нет · новый за уровень</button>`) +
       visitCard() +
       habitCard() +
+      dailyCard() +
+      engageCards() +
       `<div class="section-head"><h2>Характеристики</h2>` +
       `<span class="card-link">${s.free} очк. свободно</span></div>` +
       `<div class="hero-stats">` +
@@ -17827,14 +19776,15 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       `<div class="section-head" style="margin-top:18px"><h2>Костюмы</h2>` +
       `<span class="card-link">${s.challengesDone} челленджей</span></div>` +
       `<div class="costume-list">${costumeChips}</div>` +
+      forgeCard() +
       `<div class="section-head" style="margin-top:18px"><h2>Снаряжение</h2></div>` +
       SLOTS.map((slot) => {
         const item = s.eq[slot.id];
         const idx = slot.items.indexOf(item);
         return slotCard(slot, item, slot.items[idx + 1] || null, s.gold);
       }).join('') +
-      `<div class="section-head" style="margin-top:18px"><h2>Коллекция</h2>` +
-      `<span class="card-link">${s.inventory.length} предметов</span></div>` +
+      `<div class="section-head" style="margin-top:18px"><h2>Реликвии</h2>` +
+      `<span class="card-link">взято ${(s.worn || []).length} из ${MF.hero.extraLimit} · всего ${s.inventory.length}</span></div>` +
       inv +
       (MF.battle ? MF.battle.screenHtml() : '') +
       `<div class="note-card" style="margin-top:14px">Опыт растёт от реальных действий, каждый уровень даёт очко и сундук. Костюмы открываются за пройденные челленджи. Золото — виртуальное, не деньги.</div>`
@@ -17850,6 +19800,13 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
   }
 
   H.rarity = RARITY;
+
+  H.rarityName = function (id) {
+    const r = RARITY.find(function (x) {
+      return x.id === id;
+    });
+    return r ? r.name : 'обычный';
+  };
 })(window.MF);
 
 
@@ -23307,6 +25264,37 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     'avalanche-mode': (el) => F.openAvalanche(el.dataset.id),
     'split-open': (el) => MF.split.open(el.dataset.id),
     'split-apply': () => MF.split.apply(),
+    'repeat-tx': (el) => MF.engage.repeatTx(el.dataset.id),
+    'voice-input': () => MF.engage.voice(),
+    'close-day': () => MF.engage.closeDay(),
+    'close-day-add': (el) => MF.forms.openTx(null, 'expense', { categoryId: el.dataset.id }),
+    'close-day-ok': () => MF.engage.finishDay(),
+    'freeze-streak': () => MF.engage.freeze(),
+    'income-plan': () => MF.engage.openIncomePlan(),
+    'income-plan-set': (el) => MF.engage.setIncomePlan(el.dataset.id, el.dataset.p),
+    'income-plan-done': () => MF.engage.finishIncomePlan(),
+    'backfill': () => MF.engage.openBackfill(),
+    'backfill-day': (el) => { MF.UI.closeSheet(); MF.forms.openTx(null, 'expense', { date: el.dataset.id }); },
+    'review-open': () => MF.engage.openReview(),
+    'review-open-analysis': () => { MF.UI.closeSheet(); MF.App.go('analysis'); MF.App.render(); },
+    'detective-open': () => MF.engage.openDetective(),
+    'daily-chest': () => MF.engage.openDailyChest(),
+    'shop-open': () => MF.engage.openShop(),
+    'shop-buy': (el) => MF.engage.buy(el.dataset.id),
+    'quiz-open': () => MF.engage.openQuiz(),
+    'quiz-answer': (el) => MF.engage.answerQuiz(el.dataset.v),
+    'energy-hint': () => MF.UI.toast('⚡ ' + MF.engage.energy().left + ' из 10 ударов. За победу +2', ''),
+    'forge-open': () => MF.hero.openForge(),
+    'forge-up': (el) => {
+      const r = MF.hero.forgeUp(el.dataset.id);
+      if (!r.ok) {
+        MF.UI.toast(r.reason === 'gold' ? 'Не хватает золота: нужно ' + MF.num(r.cost) : 'Максимальный уровень', 'bad');
+        return;
+      }
+      MF.UI.toast(r.slot + ' +' + r.level + ' · −' + MF.num(r.cost) + ' 🪙', 'good');
+      MF.hero.openForge();
+      render({ quick: true });
+    },
     'extra-open': (el) => F.openExtra(el.dataset.id),
     'loan-open': (el) => F.openLoanDetail(el.dataset.id),
     'loan-edit': (el) => F.openLoan(el.dataset.id),
@@ -23749,6 +25737,13 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     quickFromUrl();
     sharedFromUrl();
     if (MF.retention && MF.retention.boot) MF.retention.boot();
+    if (MF.engage && MF.engage.autoRecap) {
+      setTimeout(function () {
+        try {
+          MF.engage.autoRecap();
+        } catch (e) {}
+      }, 1200);
+    }
     MF.load();
     MF.loadPrefs();
 
