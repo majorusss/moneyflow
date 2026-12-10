@@ -6800,7 +6800,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     shadows: true,
     motion: true,
     nums: false,
-    dashHidden: ['backup', 'smart', 'assistant', 'challenge', 'awards', 'debts', 'analytics', 'unexpected', 'heromini'],
+    dashHidden: ['backup', 'smart', 'assistant', 'challenge', 'awards', 'debts', 'analytics', 'unexpected'],
     font: 'system',
     appIcon: 'wallet',
     seasonalIcon: true,
@@ -6832,7 +6832,16 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       const raw = readRaw(PREFS_KEY);
       prefs = raw ? Object.assign(defaultPrefs(), JSON.parse(raw)) : defaultPrefs();
     /* обновление 2.1: упрощаем стартовый вид один раз */
-    if (!prefs.cleanup22) {
+    if (!prefs.cleanup23) {
+    prefs.cleanup23 = true;
+    if (Array.isArray(prefs.dashHidden)) {
+      prefs.dashHidden = prefs.dashHidden.filter(function (id) {
+        return id !== 'heromini';
+      });
+    }
+  }
+
+  if (!prefs.cleanup22) {
     prefs.cleanup22 = true;
     if (!Array.isArray(prefs.dashHidden)) prefs.dashHidden = [];
     if (prefs.dashHidden.indexOf('heromini') < 0) prefs.dashHidden.push('heromini');
@@ -18410,7 +18419,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
   /* ----------------------------- экран -------------------------------- */
   MF.screens.awards = function () {
     const rawTab = (MF.prefs && MF.prefs.awardsTab) || 'ach';
-    const tab = rawTab === 'chal' || rawTab === 'arena' ? rawTab : 'ach';
+    const tab = rawTab === 'chal' || rawTab === 'arena' || rawTab === 'hero' ? rawTab : 'ach';
     const c = A.count();
 
     const list = A.list().sort((a, b) => {
@@ -18440,7 +18449,8 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
         title: 'Награды',
         sub: `${c.unlocked} из ${c.total} достижений`
       }) +
-      `<div class="seg seg-3" style="margin-bottom:14px">` +
+      `<div class="seg seg-4" style="margin-bottom:14px">` +
+      `<button class="seg-btn ${tab === 'hero' ? 'active' : ''}" data-action="awards-tab" data-id="hero">Герой</button>` +
       `<button class="seg-btn ${tab === 'arena' ? 'active' : ''}" data-action="awards-tab" data-id="arena">Арена</button>` +
       `<button class="seg-btn ${tab === 'ach' ? 'active' : ''}" data-action="awards-tab" data-id="ach">Достижения</button>` +
       `<button class="seg-btn ${tab === 'chal' ? 'active' : ''}" data-action="awards-tab" data-id="chal">Челленджи</button>` +
@@ -18452,9 +18462,11 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
               (showAll ? 'Свернуть' : 'Показать все ' + list.length) +
               `</button>`
             : '')
-        : tab === 'arena'
-          ? MF.battle.screenHtml()
-          : MF.challenge.listHtml())
+        : tab === 'hero'
+          ? MF.hero.screenHtml()
+          : tab === 'arena'
+            ? MF.battle.screenHtml()
+            : MF.challenge.listHtml())
     );
   };
 })(window.MF);
@@ -25010,7 +25022,7 @@ H.rollLegendary = function (chance) {
   ];
 
   /* блоки, которые остаются в простом режиме */
-  C.simpleKeep = ['hero', 'stats', 'safe', 'payday', 'budget', 'goals'];
+  C.simpleKeep = ['hero', 'heromini', 'stats', 'safe', 'payday', 'budget', 'goals'];
 
   C.hidden = function () {
     return Array.isArray(MF.prefs.dashHidden) ? MF.prefs.dashHidden.slice() : [];
@@ -25945,7 +25957,7 @@ H.rollLegendary = function (chance) {
     'tx-open-group': (el) => F.openGroupTx(el.dataset.id),
     'sheet-back': () => UI.goBackSheet(),
     'awards-tab': (el) => {
-      MF.prefs.awardsTab = el.dataset.id === 'chal' || el.dataset.id === 'arena' ? el.dataset.id : 'ach';
+      MF.prefs.awardsTab = ['chal', 'arena', 'hero'].indexOf(el.dataset.id) >= 0 ? el.dataset.id : 'ach';
       MF.savePrefs();
       render();
     },
