@@ -5357,6 +5357,124 @@ body.dial-on::before {
   cursor: pointer;
 }
 
+
+/* --------------------- цели 2.0 -------------------------------------- */
+.goal-sort { margin: 10px 0 12px; }
+
+.goal-main { border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.goal-star { font-size: 10px; color: var(--amber); font-weight: 700; margin-left: 6px; }
+.goal-shared { font-size: 9px; border: 1px solid var(--line); border-radius: 6px; padding: 1px 5px; color: var(--text-3); }
+
+.goal-status { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 11px; margin-top: 8px; }
+.goal-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.goal-bits { color: var(--text-3); }
+
+.goal-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+.goal-chip {
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  border-radius: 9px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.goal-chip:active { border-color: var(--accent); }
+
+.goal-history { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; color: var(--text-3); }
+.goal-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+
+.goal-rows { display: grid; gap: 10px; margin-top: 12px; }
+
+.goal-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-2);
+  cursor: pointer;
+}
+
+.goal-row-ico {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+}
+
+.goal-row-body { flex: 1; min-width: 0; }
+.goal-row-top { display: flex; justify-content: space-between; align-items: baseline; }
+.goal-row-name { font-size: 13px; font-weight: 700; }
+.goal-row-pct { font-size: 12px; font-weight: 700; color: var(--accent); }
+.goal-row-sub { font-size: 10.5px; color: var(--text-3); margin-top: 4px; }
+
+.goal-row-add {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 0;
+  background: var(--accent);
+  color: #080b11;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.goal-row.done { opacity: .7; }
+
+.goal-archive { margin-top: 16px; }
+.goal-archive summary { cursor: pointer; font-size: 12px; color: var(--text-2); margin-bottom: 8px; }
+.goal-archive .goal-row { margin-bottom: 8px; }
+
+
+/* --------------------- сворачиваемые блоки настроек ------------------- */
+.fold { margin: 10px 0; }
+
+.fold > summary {
+  cursor: pointer;
+  padding: 6px 2px;
+  list-style: none;
+}
+
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after { content: " ▾"; color: var(--text-3); }
+.fold[open] > summary::after { content: " ▴"; }
+
+
+/* --------------------- компактная арена на экране героя ---------------- */
+.arena-mini-list { display: grid; gap: 8px; margin-top: 10px; }
+
+.arena-mini-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.arena-mini-ico { font-size: 20px; flex: none; width: 24px; text-align: center; }
+
+.arena-mini-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.arena-mini-row .tiny { flex: none; color: var(--text-3); }
+.arena-mini-row .btn { flex: none; }
+
 </style>
     <style>
 /* ===================== СТИЛИ ИНТЕРФЕЙСА ================================
@@ -6682,7 +6800,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     shadows: true,
     motion: true,
     nums: false,
-    dashHidden: ['backup', 'smart', 'assistant', 'challenge', 'awards', 'debts', 'analytics', 'unexpected'],
+    dashHidden: ['backup', 'smart', 'assistant', 'challenge', 'awards', 'debts', 'analytics', 'unexpected', 'heromini'],
     font: 'system',
     appIcon: 'wallet',
     seasonalIcon: true,
@@ -6714,7 +6832,13 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       const raw = readRaw(PREFS_KEY);
       prefs = raw ? Object.assign(defaultPrefs(), JSON.parse(raw)) : defaultPrefs();
     /* обновление 2.1: упрощаем стартовый вид один раз */
-    if (!prefs.cleanup21) {
+    if (!prefs.cleanup22) {
+    prefs.cleanup22 = true;
+    if (!Array.isArray(prefs.dashHidden)) prefs.dashHidden = [];
+    if (prefs.dashHidden.indexOf('heromini') < 0) prefs.dashHidden.push('heromini');
+  }
+
+  if (!prefs.cleanup21) {
       prefs.cleanup21 = true;
       prefs.tabs = ['dashboard', 'tx', 'budget', 'goals'];
       prefs.dashHidden = ['backup', 'smart', 'assistant', 'challenge', 'awards', 'debts', 'analytics', 'unexpected'];
@@ -10797,17 +10921,19 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
         : '';
 
     const goalCards = st.goals
-      .slice(0, 6)
+      .slice(0, 2)
       .map((g) => {
         const saved = MF.goalSaved(g);
         const p = g.target ? (saved / g.target) * 100 : 0;
         return (
-          `<button class="goal-card" data-action="goal-open" data-id="${g.id}">` +
-          `<div class="goal-art">${MF.art.coverInner(g)}<span class="badge">${Math.round(p)}%</span></div>` +
-          `<div class="goal-name">${esc(g.name)}</div>` +
-          `<div class="goal-sums"><b>${MF.money(saved, { short: true })}</b> из ${MF.money(g.target, { short: true })}</div>` +
+          `<div class="goal-row" data-action="goal-open" data-id="${g.id}">` +
+          `<span class="goal-row-ico" style="background:${g.color}22">${g.icon}</span>` +
+          `<div class="goal-row-body">` +
+          `<div class="goal-row-top"><span class="goal-row-name">${esc(g.name)}</span>` +
+          `<span class="goal-row-pct">${Math.round(p)}%</span></div>` +
           UI.progress(p, g.color) +
-          `</button>`
+          `<div class="goal-row-sub">${MF.money(saved, { short: true })} из ${MF.money(g.target, { short: true })}</div>` +
+          `</div></div>`
         );
       })
       .join('');
@@ -10827,6 +10953,9 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
           `</div>`
       )
       .join('');
+
+    /* одна подсказка вместо трёх призывов */
+    const nudgeHtml = MF.retention && MF.retention.cardHtml ? MF.retention.cardHtml() : '';
 
     return (
       UI.header({
@@ -10880,10 +11009,10 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       )}<span>Карточка</span></button>` +
       `</section>` +
 
-      (MF.mentor && MF.mentor.inviteHtml ? MF.mentor.inviteHtml() : '') +
+      /* один призыв: подсказка важнее знакомства с Фином */
+      (nudgeHtml ? nudgeHtml : MF.mentor && MF.mentor.inviteHtml ? MF.mentor.inviteHtml() : '') +
       quickCard() +
       paydayCard() +
-      (MF.retention && MF.retention.cardHtml ? MF.retention.cardHtml() : '') +
       (MF.remind && MF.remind.cardHtml ? MF.remind.cardHtml() : '') +
       `${heroMiniCard()}` +
       `<div class="stat-grid">` +
@@ -10987,8 +11116,8 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
 
       `<div class="sec-head"><h2 class="sec-title">Цели и накопления</h2>` +
       `<button class="card-link" data-action="nav" data-view="goals">Все цели</button></div>` +
-      `<div class="goal-scroll">${goalCards}` +
-      `<button class="goal-add" data-action="goal-new">${UI.icon('plus', '', 20)}<span>Новая цель</span></button>` +
+      `<div class="goal-rows">${goalCards}` +
+      `<button class="goal-add-row" data-action="goal-new">${UI.icon('plus', '', 16)}<span>Новая цель</span></button>` +
       `</div>` +
 
       `<div class="cols">` +
@@ -11342,189 +11471,185 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
      ЦЕЛИ
      ====================================================================== */
   S.goals = function () {
-    const st = MF.state;
-    const totalSaved = st.goals.reduce((sum, g) => sum + MF.goalSaved(g), 0);
-    const totalTarget = st.goals.reduce((sum, g) => sum + g.target, 0);
+    const GO = MF.goals2;
+    const active = GO ? GO.sorted() : MF.state.goals;
+    const doneList = GO ? GO.completed() : [];
+    const totalSaved = active.reduce((sum, g) => sum + MF.goalSaved(g), 0);
+    const totalTarget = active.reduce((sum, g) => sum + (Number(g.target) || 0), 0);
 
-    const cards = st.goals
-      .map((g) => {
-        const saved = MF.goalSaved(g);
-        const p = g.target ? (saved / g.target) * 100 : 0;
-        const left = Math.max(0, g.target - saved);
-        let deadlineTxt = 'без срока';
-        let perMonth = 0;
-        if (g.deadline) {
-          const mb = monthsBetween(MF.todayISO(), g.deadline);
-          deadlineTxt = 'до ' + UI.longDate(g.deadline);
-          perMonth = left > 0 ? left / Math.max(1, mb) : 0;
+    function ring(g, size) {
+      const saved = MF.goalSaved(g);
+      return C.ring(g.target ? saved / g.target : 0, { size: size || 46, stroke: 4.5, color: g.color });
+    }
+
+    function planLine(g) {
+      if (!GO) return '';
+      const st = GO.status(g);
+      const need = GO.monthlyNeed(g);
+      const f = GO.forecast(g);
+      const bits = [];
+      if (need) bits.push('нужно ' + MF.money(Math.round(need), { short: true }) + '/мес');
+      if (f) bits.push('при темпе — ' + UI.longDate(f.date));
+      if (g.kind === 'cushion' && GO.cushionMonths(g)) {
+        bits.unshift(Math.round(GO.cushionMonths(g) * 10) / 10 + ' мес. расходов');
+      }
+      return (
+        '<div class="goal-status"><span class="goal-dot" style="background:' + st.tone + '"></span>' +
+        '<span style="color:' + st.tone + '">' + esc(st.text) + '</span>' +
+        (bits.length ? '<span class="goal-bits">' + esc(bits.join(' · ')) + '</span>' : '') +
+        '</div>'
+      );
+    }
+
+    function quickRow(g) {
+      const left = Math.max(0, Number(g.target) - MF.goalSaved(g));
+      const last = GO ? GO.lastContrib(g) : null;
+      const free = (function () {
+        try {
+          const safe = MF.plan.safe();
+          return Math.max(0, Math.min(safe.leftToday, safe.free));
+        } catch (e) {
+          return 0;
         }
-        return (
-          `<div class="card goal-full" data-action="goal-open" data-id="${g.id}" style="cursor:pointer">` +
-          `<div class="art-banner goal-full-art">${MF.art.coverInner(g)}</div>` +
-          `<div class="goal-top"><span class="goal-ico" style="background:${g.color}22">${g.icon}</span>` +
-          `<span class="goal-ring-wrap">${C.ring(g.target ? saved / g.target : 0, { size: 46, stroke: 4.5, color: g.color })}` +
-          `<span class="goal-pct">${Math.round(p)}%</span></span></div>` +
-          `<div class="goal-name" style="font-size:15px;margin-top:10px">${esc(g.name)}</div>` +
-          `<div class="goal-sums"><b>${MF.money(saved)}</b> из ${MF.money(g.target)}</div>` +
-          UI.progress(p, g.color) +
-          `<div class="goal-foot"><span>${esc(deadlineTxt)}</span><span>${
-            left > 0 ? 'осталось ' + MF.money(left, { short: true }) : 'цель достигнута 🎉'
-          }</span></div>` +
-          (perMonth
-            ? `<div class="tiny" style="margin-top:6px">Нужно ~${MF.money(perMonth, { short: true })} в месяц</div>`
-            : '') +
-          `<div class="stack" style="margin-top:12px;flex-direction:row;gap:8px">` +
-          `<button class="btn btn-primary btn-sm" data-action="goal-add-money" data-id="${g.id}">Пополнить</button>` +
-          `<button class="btn btn-ghost btn-sm" data-action="goal-plan" data-id="${g.id}">План</button>` +
-          `</div></div>`
-        );
-      })
-      .join('');
+      })();
+      const leftover = GO ? GO.leftover() : 0;
+
+      return (
+        '<div class="goal-quick">' +
+        [500, 1000, 5000]
+          .filter(function (s) {
+            return left > 0;
+          })
+          .map(function (s) {
+            return '<button class="goal-chip" data-action="goal-quick" data-id="' + g.id + '" data-sum="' + s + '">+' + MF.num(s) + '</button>';
+          })
+          .join('') +
+        (last ? '<button class="goal-chip" data-action="goal-repeat" data-id="' + g.id + '">↻ ' + MF.money(last.amount, { short: true }) + '</button>' : '') +
+        (free >= 50 ? '<button class="goal-chip" data-action="goal-free" data-id="' + g.id + '">из свободных</button>' : '') +
+        (leftover >= 100 ? '<button class="goal-chip" data-action="goal-leftover" data-id="' + g.id + '">остаток бюджета</button>' : '') +
+        '</div>'
+      );
+    }
+
+    function bigCard(g) {
+      const saved = MF.goalSaved(g);
+      const p = g.target ? (saved / g.target) * 100 : 0;
+      const left = Math.max(0, Number(g.target) - saved);
+      const contribs = GO ? GO.lastContribs(g, 3) : [];
+
+      return (
+        '<div class="card goal-full goal-main" data-action="goal-open" data-id="' + g.id + '" style="cursor:pointer">' +
+        '<div class="art-banner goal-full-art">' + MF.art.coverInner(g) + '</div>' +
+        '<div class="goal-top"><span class="goal-ico" style="background:' + g.color + '22">' + g.icon + '</span>' +
+        '<span class="goal-star">⭐ главная</span>' +
+        '<span class="goal-ring-wrap">' + ring(g) + '<span class="goal-pct">' + Math.round(p) + '%</span></span></div>' +
+        '<div class="goal-name" style="font-size:16px;margin-top:10px">' + esc(g.name) + (g.shared ? ' <span class="goal-shared">общая</span>' : '') + '</div>' +
+        '<div class="goal-sums"><b>' + MF.money(saved) + '</b> из ' + MF.money(g.target) + '</div>' +
+        UI.progress(p, g.color) +
+        planLine(g) +
+        '<div class="goal-foot"><span>' + (g.deadline ? 'до ' + UI.longDate(g.deadline) : 'без срока') + '</span><span>' +
+        (left > 0 ? 'осталось ' + MF.money(left, { short: true }) : 'готово 🎉') + '</span></div>' +
+        quickRow(g) +
+        (contribs.length
+          ? '<div class="goal-history">' +
+            contribs
+              .map(function (c) {
+                return '<span class="tiny">' + UI.dateLabel(c.date) + ' · +' + MF.money(c.amount, { short: true }) + '</span>';
+              })
+              .join('') +
+            '</div>'
+          : '') +
+        '<div class="goal-actions">' +
+        '<button class="btn btn-primary btn-sm" data-action="goal-add-money" data-id="' + g.id + '">Пополнить</button>' +
+        '<button class="btn btn-ghost btn-sm" data-action="goal-plan" data-id="' + g.id + '">План</button>' +
+        '<button class="btn btn-ghost btn-sm" data-action="goal-whatif" data-id="' + g.id + '">Что если</button>' +
+        '</div></div>'
+      );
+    }
+
+    function row(g) {
+      const saved = MF.goalSaved(g);
+      const p = g.target ? (saved / g.target) * 100 : 0;
+      return (
+        '<div class="goal-row" data-action="goal-open" data-id="' + g.id + '">' +
+        '<span class="goal-row-ico" style="background:' + g.color + '22">' + g.icon + '</span>' +
+        '<div class="goal-row-body">' +
+        '<div class="goal-row-top"><span class="goal-row-name">' + esc(g.name) + '</span>' +
+        '<span class="goal-row-pct">' + Math.round(p) + '%</span></div>' +
+        UI.progress(p, g.color) +
+        '<div class="goal-row-sub">' + MF.money(saved, { short: true }) + ' из ' + MF.money(g.target, { short: true }) +
+        (g.deadline ? ' · до ' + UI.longDate(g.deadline) : '') + '</div>' +
+        planLine(g) +
+        '</div>' +
+        '<button class="goal-row-add" data-action="goal-quick" data-id="' + g.id + '" data-sum="1000" aria-label="Пополнить">+</button>' +
+        '</div>'
+      );
+    }
+
+    const sortSeg =
+      '<div class="seg seg-3 goal-sort">' +
+      [['deadline', 'По сроку'], ['left', 'По остатку'], ['created', 'Как созданы']]
+        .map(function (x) {
+          const on = GO ? GO.sortMode() === x[0] : x[0] === 'deadline';
+          return '<button class="' + (on ? 'active' : '') + '" data-action="goals-sort" data-id="' + x[0] + '">' + x[1] + '</button>';
+        })
+        .join('') +
+      '</div>';
+
+    const list = active.length
+      ? (function () {
+          const prio = active.filter(function (g) {
+            return g.priority;
+          });
+          const rest = active.filter(function (g) {
+            return !g.priority;
+          });
+          const first = prio[0] || rest.shift();
+          return (
+            (first ? bigCard(first) : '') +
+            (rest.length ? '<div class="goal-rows">' + rest.map(row).join('') + '</div>' : '')
+          );
+        })()
+      : UI.empty({
+          icon: '🎯',
+          title: 'Целей пока нет',
+          text: 'Создайте цель — например, «Отпуск» или «Подушка безопасности» — и пополняйте её со счёта.',
+          action: '<button class="btn btn-primary" data-action="goal-new">Создать цель</button>'
+        });
+
+    const archive = doneList.length
+      ? '<details class="goal-archive"><summary>🏆 Достигнутые цели · ' + doneList.length + '</summary>' +
+        doneList
+          .map(function (g) {
+            return (
+              '<div class="goal-row done" data-action="goal-open" data-id="' + g.id + '">' +
+              '<span class="goal-row-ico" style="background:' + g.color + '22">' + g.icon + '</span>' +
+              '<div class="goal-row-body"><div class="goal-row-top"><span class="goal-row-name">' + esc(g.name) + '</span>' +
+              '<span class="goal-row-pct">✓</span></div>' +
+              '<div class="goal-row-sub">' + MF.money(MF.goalSaved(g), { short: true }) + ' из ' + MF.money(g.target, { short: true }) + '</div></div>' +
+              '</div>'
+            );
+          })
+          .join('') +
+        '</details>'
+      : '';
 
     return (
       UI.header({
         title: 'Цели',
         tools:
-          `<span class="head-note">Накоплено ${MF.money(totalSaved, { short: true })} из ${MF.money(totalTarget, {
-            short: true
-          })}</span>` +
-          `<button class="btn btn-primary btn-sm" data-action="goal-new">${UI.icon('plus', '', 15)} Новая цель</button>`
+          '<span class="head-note">Накоплено ' + MF.money(totalSaved, { short: true }) + ' из ' + MF.money(totalTarget, { short: true }) + '</span>' +
+          '<button class="btn btn-primary btn-sm" data-action="goal-new">' + UI.icon('plus', '', 15) + ' Новая цель</button>'
       }) +
-      (st.goals.length
-        ? `<div class="cols" style="grid-template-columns:1fr">${cards}</div>`
-        : UI.empty({
-            icon: '🎯',
-            title: 'Целей пока нет',
-            text: 'Создайте цель — например, «Отпуск» или «Подушка безопасности» — и пополняйте её со счёта.',
-            action: `<button class="btn btn-primary" data-action="goal-new">Создать цель</button>`
-          })) +
-      `<div class="hint-box" style="margin-top:14px">Пополнение цели — это перевод со счёта в «копилку». ` +
-      `Деньги уходят с карты, но остаются вашими: они видны в разделе «Всего накоплено».</div>`
+      (active.length > 1 ? sortSeg : '') +
+      list +
+      archive +
+      '<div class="hint-box" style="margin-top:14px">Пополнение цели — это перевод со счёта в «копилку». ' +
+      'Деньги уходят с карты, но остаются вашими: они видны в разделе «Всего накоплено».</div>'
     );
   };
 
-  /* ======================================================================
-     АНАЛИТИКА
-     ====================================================================== */
-  S.analytics = function () {
-    const key = MF.prefs.month;
-    const mode = MF.prefs.analyticsMode || 'expense';
-    const wk = MF.ins.weekStats();
-    const s = MF.summary(key);
-    const cats = MF.topCategories(key, mode);
-    const total = mode === 'income' ? s.income : s.expense;
-    const dim = MF.daysInMonth(key);
-    const isNow = key === MF.currentMonth();
-    const days = isNow ? new Date().getDate() : dim;
-    const perDay = s.expense / Math.max(1, days);
-
-    const segs = cats.slice(0, 6).map((c) => ({ value: c.amount, color: c.color }));
-    const rest = cats.slice(6).reduce((sum, c) => sum + c.amount, 0);
-    if (rest > 0) segs.push({ value: rest, color: '#4a5568' });
-
-    const legend =
-      cats
-        .map(
-          (c) =>
-            `<div class="legend-row"><span class="legend-dot" style="background:${c.color}"></span>` +
-            `<span class="legend-name">${esc(c.icon)} ${esc(c.name)}</span>` +
-            `<span class="legend-val">${MF.money(c.amount, { short: true })}</span>` +
-            `<span class="legend-pct">${Math.round(c.pct)}%</span></div>`
-        )
-        .join('') || '';
-
-    const ser = MF.series(6, key);
-    const top = sortedTx(MF.txsForMonth(key).filter((t) => t.type === mode)).slice(0, 5);
-
-    const kpi =
-      `<div class="kpi"><div class="kpi-label">В среднем в день</div><div class="kpi-value">${MF.money(
-        perDay,
-        { short: true }
-      )}</div><div class="kpi-hint">расходы</div></div>` +
-      `<div class="kpi"><div class="kpi-label">Норма сбережений</div><div class="kpi-value ${
-        s.rate >= 0 ? 'pos' : 'neg'
-      }">${Math.round(s.rate * 100)}%</div><div class="kpi-hint">от доходов</div></div>` +
-      `<div class="kpi"><div class="kpi-label">Непредвиденные</div><div class="kpi-value" style="color:var(--amber)">${Math.round(
-        s.expense ? (s.unexpected / s.expense) * 100 : 0
-      )}%</div><div class="kpi-hint">${MF.money(s.unexpected, { short: true })}</div></div>` +
-      `<div class="kpi"><div class="kpi-label">Главная категория</div><div class="kpi-value" style="font-size:14px">${
-        cats[0] ? esc(cats[0].name) : '—'
-      }</div><div class="kpi-hint">${cats[0] ? Math.round(cats[0].pct) + '% расходов' : ''}</div></div>`;
-
-    return (
-      UI.header({
-        title: 'Аналитика',
-        tools: UI.monthSwitch()
-      }) +
-      `<div class="seg" style="max-width:320px">` +
-      `<button class="${mode === 'expense' ? 'active' : ''}" data-action="analytics-mode" data-mode="expense">Расходы</button>` +
-      `<button class="${mode === 'income' ? 'active' : ''}" data-action="analytics-mode" data-mode="income">Доходы</button>` +
-      `</div>` +
-
-      `<div class="kpi-grid">${kpi}</div>` +
-
-      `<div class="cols">` +
-      `<div class="card">` +
-      `<div class="card-head"><span class="card-title">${mode === 'income' ? 'Источники дохода' : 'Структура расходов'}</span>` +
-      `<span class="badge">${MF.money(total, { short: true })}</span></div>` +
-      (cats.length
-        ? `<div class="donut-wrap">` +
-          C.donut(segs, { center: MF.compact(total), sub: mode === 'income' ? 'доход' : 'расход', size: 148, stroke: 17 }) +
-          `<div class="legend">${legend}</div></div>`
-        : UI.empty({ icon: '🫧', title: 'Данных нет', text: 'За этот месяц операций не нашлось.' })) +
-      `</div>` +
-
-      `<div class="card">` +
-      `<div class="card-head"><span class="card-title">Динамика за 6 месяцев</span></div>` +
-      `<div class="chart-legend"><span><i style="background:#2fd47f"></i>Доходы</span>` +
-      `<span><i style="background:#8d7bff"></i>Расходы</span></div>` +
-      C.bars(ser) +
-      `<div class="budget-meta" style="justify-content:flex-start;gap:14px">` +
-      `<span>Доход за 6 мес: <b style="color:var(--text)">${MF.money(
-        ser.reduce((a, r) => a + r.income, 0),
-        { short: true }
-      )}</b></span>` +
-      `<span>Расход: <b style="color:var(--text)">${MF.money(
-        ser.reduce((a, r) => a + r.expense, 0),
-        { short: true }
-      )}</b></span>` +
-      `</div></div>` +
-      `</div>` +
-
-      `<div class="sec-head"><h2 class="sec-title">Неделя · ${esc(wk.current.period.label)}</h2>` +
-      `<button class="card-link" data-action="analysis-tab" data-tab="spending">Все траты</button></div>` +
-      `<div class="card">` +
-      `<div class="budget-line"><span class="budget-big">${MF.money(wk.current.expense)}</span>` +
-      `<span class="budget-of">${MF.money(wk.current.expense / 7, { short: true })} в день</span></div>` +
-      C.week(
-        wk.current.days.map((d) => ({ label: d.label, value: d.expense, today: d.today })),
-        { height: 104 }
-      ) +
-      `<div class="budget-meta" style="justify-content:space-between">` +
-      `<span>Прошлая неделя: ${MF.money(wk.previous.expense, { short: true })}</span>` +
-      `<span>${
-        wk.previous.expense > 0
-          ? (wk.delta > 0 ? 'больше на ' : 'меньше на ') + Math.abs(Math.round(wk.delta * 100)) + '%'
-          : 'нет данных для сравнения'
-      }</span>` +
-      `</div>` +
-      `<div class="hint-box" style="margin-top:12px">${
-        wk.delta > 0.15
-          ? 'Неделя заметно дороже прошлой — посмотрите, какие категории выросли.'
-          : wk.delta < -0.15
-          ? 'Хорошая неделя: трат меньше, чем на прошлой. Сэкономленное можно отправить в цель.'
-          : 'Расходы держатся на уровне прошлой недели.'
-      }</div>` +
-      `</div>` +
-
-      `<div class="sec-head"><h2 class="sec-title">Крупнейшие ${mode === 'income' ? 'поступления' : 'траты'}</h2></div>` +
-      `<div class="card">` +
-      (top.length ? `<div class="tx-list">${top.map((t) => UI.txRow(t, { showDate: true })).join('')}</div>` : UI.empty({ icon: '🧾', title: 'Пусто' })) +
-      `</div>`
-    );
-  };
-
-  /* ======================================================================
+/* ======================================================================
      СОВЕТЫ: сбережения, прогноз, экономия, план под цель
      ====================================================================== */
   S.insights = function () {
@@ -11772,18 +11897,25 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       `</div>`;
 
     /* ----------------------------- инсайты ------------------------------ */
+    const feedAll = !!MF.prefs.adviceAll;
+    const feedShown = feedAll ? feed : feed.slice(0, 3);
     const feedBlock =
       `<div class="sec-head"><h2 class="sec-title">Умный расчёт трат и доходов</h2>` +
       `<span class="badge">${feed.length}</span></div>` +
       `<div class="insight-list">` +
-      feed
+      feedShown
         .map(
           (i) =>
             `<div class="insight ${i.tone}"><span class="insight-ico">${i.icon}</span>` +
             `<div><div class="insight-title">${esc(i.title)}</div><div class="insight-text">${esc(i.text)}</div></div></div>`
         )
         .join('') +
-      `</div>`;
+      `</div>` +
+      (feed.length > 3
+        ? `<button class="btn btn-ghost btn-block btn-sm" data-action="advice-all">` +
+          (feedAll ? 'Свернуть' : 'Показать все ' + feed.length) +
+          `</button>`
+        : '');
 
     return (
       UI.header({
@@ -11811,6 +11943,124 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
   /* ======================================================================
      ПОРТФЕЛЬ
      ====================================================================== */
+  S.analytics = function () {
+    const key = MF.prefs.month;
+    const mode = MF.prefs.analyticsMode || 'expense';
+    const wk = MF.ins.weekStats();
+    const s = MF.summary(key);
+    const cats = MF.topCategories(key, mode);
+    const total = mode === 'income' ? s.income : s.expense;
+    const dim = MF.daysInMonth(key);
+    const isNow = key === MF.currentMonth();
+    const days = isNow ? new Date().getDate() : dim;
+    const perDay = s.expense / Math.max(1, days);
+
+    const segs = cats.slice(0, 6).map((c) => ({ value: c.amount, color: c.color }));
+    const rest = cats.slice(6).reduce((sum, c) => sum + c.amount, 0);
+    if (rest > 0) segs.push({ value: rest, color: '#4a5568' });
+
+    const legend =
+      cats
+        .map(
+          (c) =>
+            `<div class="legend-row"><span class="legend-dot" style="background:${c.color}"></span>` +
+            `<span class="legend-name">${esc(c.icon)} ${esc(c.name)}</span>` +
+            `<span class="legend-val">${MF.money(c.amount, { short: true })}</span>` +
+            `<span class="legend-pct">${Math.round(c.pct)}%</span></div>`
+        )
+        .join('') || '';
+
+    const ser = MF.series(6, key);
+    const top = sortedTx(MF.txsForMonth(key).filter((t) => t.type === mode)).slice(0, 5);
+
+    const kpi =
+      `<div class="kpi"><div class="kpi-label">В среднем в день</div><div class="kpi-value">${MF.money(
+        perDay,
+        { short: true }
+      )}</div><div class="kpi-hint">расходы</div></div>` +
+      `<div class="kpi"><div class="kpi-label">Норма сбережений</div><div class="kpi-value ${
+        s.rate >= 0 ? 'pos' : 'neg'
+      }">${Math.round(s.rate * 100)}%</div><div class="kpi-hint">от доходов</div></div>` +
+      `<div class="kpi"><div class="kpi-label">Непредвиденные</div><div class="kpi-value" style="color:var(--amber)">${Math.round(
+        s.expense ? (s.unexpected / s.expense) * 100 : 0
+      )}%</div><div class="kpi-hint">${MF.money(s.unexpected, { short: true })}</div></div>` +
+      `<div class="kpi"><div class="kpi-label">Главная категория</div><div class="kpi-value" style="font-size:14px">${
+        cats[0] ? esc(cats[0].name) : '—'
+      }</div><div class="kpi-hint">${cats[0] ? Math.round(cats[0].pct) + '% расходов' : ''}</div></div>`;
+
+    return (
+      UI.header({
+        title: 'Аналитика',
+        tools: UI.monthSwitch()
+      }) +
+      `<div class="seg" style="max-width:320px">` +
+      `<button class="${mode === 'expense' ? 'active' : ''}" data-action="analytics-mode" data-mode="expense">Расходы</button>` +
+      `<button class="${mode === 'income' ? 'active' : ''}" data-action="analytics-mode" data-mode="income">Доходы</button>` +
+      `</div>` +
+
+      `<div class="kpi-grid">${kpi}</div>` +
+
+      `<div class="cols">` +
+      `<div class="card">` +
+      `<div class="card-head"><span class="card-title">${mode === 'income' ? 'Источники дохода' : 'Структура расходов'}</span>` +
+      `<span class="badge">${MF.money(total, { short: true })}</span></div>` +
+      (cats.length
+        ? `<div class="donut-wrap">` +
+          C.donut(segs, { center: MF.compact(total), sub: mode === 'income' ? 'доход' : 'расход', size: 148, stroke: 17 }) +
+          `<div class="legend">${legend}</div></div>`
+        : UI.empty({ icon: '🫧', title: 'Данных нет', text: 'За этот месяц операций не нашлось.' })) +
+      `</div>` +
+
+      `<div class="card">` +
+      `<div class="card-head"><span class="card-title">Динамика за 6 месяцев</span></div>` +
+      `<div class="chart-legend"><span><i style="background:#2fd47f"></i>Доходы</span>` +
+      `<span><i style="background:#8d7bff"></i>Расходы</span></div>` +
+      C.bars(ser) +
+      `<div class="budget-meta" style="justify-content:flex-start;gap:14px">` +
+      `<span>Доход за 6 мес: <b style="color:var(--text)">${MF.money(
+        ser.reduce((a, r) => a + r.income, 0),
+        { short: true }
+      )}</b></span>` +
+      `<span>Расход: <b style="color:var(--text)">${MF.money(
+        ser.reduce((a, r) => a + r.expense, 0),
+        { short: true }
+      )}</b></span>` +
+      `</div></div>` +
+      `</div>` +
+
+      `<div class="sec-head"><h2 class="sec-title">Неделя · ${esc(wk.current.period.label)}</h2>` +
+      `<button class="card-link" data-action="analysis-tab" data-tab="spending">Все траты</button></div>` +
+      `<div class="card">` +
+      `<div class="budget-line"><span class="budget-big">${MF.money(wk.current.expense)}</span>` +
+      `<span class="budget-of">${MF.money(wk.current.expense / 7, { short: true })} в день</span></div>` +
+      C.week(
+        wk.current.days.map((d) => ({ label: d.label, value: d.expense, today: d.today })),
+        { height: 104 }
+      ) +
+      `<div class="budget-meta" style="justify-content:space-between">` +
+      `<span>Прошлая неделя: ${MF.money(wk.previous.expense, { short: true })}</span>` +
+      `<span>${
+        wk.previous.expense > 0
+          ? (wk.delta > 0 ? 'больше на ' : 'меньше на ') + Math.abs(Math.round(wk.delta * 100)) + '%'
+          : 'нет данных для сравнения'
+      }</span>` +
+      `</div>` +
+      `<div class="hint-box" style="margin-top:12px">${
+        wk.delta > 0.15
+          ? 'Неделя заметно дороже прошлой — посмотрите, какие категории выросли.'
+          : wk.delta < -0.15
+          ? 'Хорошая неделя: трат меньше, чем на прошлой. Сэкономленное можно отправить в цель.'
+          : 'Расходы держатся на уровне прошлой недели.'
+      }</div>` +
+      `</div>` +
+
+      `<div class="sec-head"><h2 class="sec-title">Крупнейшие ${mode === 'income' ? 'поступления' : 'траты'}</h2></div>` +
+      `<div class="card">` +
+      (top.length ? `<div class="tx-list">${top.map((t) => UI.txRow(t, { showDate: true })).join('')}</div>` : UI.empty({ icon: '🧾', title: 'Пусто' })) +
+      `</div>`
+    );
+  };
+
   S.portfolio = function () {
     const pf = MF.portfolio();
     const t = MF.totals();
@@ -12238,6 +12488,78 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       .join('');
   }
 
+  /* шесть самых частых категорий, остальное — в шторке */
+  function topCats(kind, limit) {
+    const usage = {};
+    (MF.state.transactions || []).forEach(function (t) {
+      if (t.categoryId) usage[t.categoryId] = (usage[t.categoryId] || 0) + 1;
+    });
+    return (MF.state.categories || [])
+      .filter(function (c) {
+        return c.kind === kind;
+      })
+      .map(function (c) {
+        return { c: c, n: usage[c.id] || 0 };
+      })
+      .sort(function (a, b) {
+        return b.n - a.n;
+      })
+      .slice(0, limit || 6)
+      .map(function (x) {
+        return x.c;
+      });
+  }
+
+  function catsCompact() {
+    const list = topCats('expense', 6);
+    const total = (MF.state.categories || []).filter(function (c) {
+      return c.kind !== 'income';
+    }).length;
+
+    return (
+      '<div class="sec-head"><h2 class="sec-title">Категории</h2>' +
+      '<button class="card-link" data-action="category-new" data-kind="expense">+ Добавить</button></div>' +
+      '<div class="card list-group">' +
+      list
+        .map(function (c) {
+          return (
+            '<div class="list-row" data-action="category-edit" data-id="' + c.id + '" style="border:0;padding:9px 0">' +
+            '<span class="row-ico" style="background:' + c.color + '22">' + c.icon + '</span>' +
+            '<span class="row-text"><span class="row-title">' + esc(c.name) + '</span></span>' +
+            '<span class="chev">' + UI.icon('right', '', 16) + '</span></div>'
+          );
+        })
+        .join('') +
+      '<button class="link-btn" data-action="cats-all" style="margin-top:8px">Все категории · ' + total + '</button>' +
+      '</div>'
+    );
+  }
+
+  /* все категории и правила — шторками */
+  MF.openCatsSheet = function () {
+    UI.sheet({
+      title: 'Все категории',
+      subtitle: 'нажмите, чтобы изменить',
+      body:
+        '<div class="sec-head"><h2 class="sec-title">Расходы</h2>' +
+        '<button class="card-link" data-action="category-new" data-kind="expense">+ Добавить</button></div>' +
+        '<div class="card list-group">' + catList('expense') + '</div>' +
+        '<div class="sec-head"><h2 class="sec-title">Доходы</h2>' +
+        '<button class="card-link" data-action="category-new" data-kind="income">+ Добавить</button></div>' +
+        '<div class="card list-group">' + catList('income') + '</div>',
+      wide: true
+    });
+  };
+
+  MF.openRulesSheet = function () {
+    UI.sheet({
+      title: 'Правила категорий',
+      subtitle: 'автокатегории для импорта',
+      body: MF.settingsParts.rules(),
+      wide: true
+    });
+  };
+
   /* копилка сдачи */
   function roundUpBlock() {
     const goals = (MF.state.goals || []).filter((g) => {
@@ -12301,12 +12623,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       `<div class="sec-head"><h2 class="sec-title">Счета</h2>` +
       `<button class="card-link" data-action="account-new">+ Добавить</button></div>` +
       `<div class="card list-group">${accounts}</div>` +
-      `<div class="sec-head"><h2 class="sec-title">Категории расходов</h2>` +
-      `<button class="card-link" data-action="category-new" data-kind="expense">+ Добавить</button></div>` +
-      `<div class="card list-group cols2">${catList('expense')}</div>` +
-      `<div class="sec-head"><h2 class="sec-title">Категории доходов</h2>` +
-      `<button class="card-link" data-action="category-new" data-kind="income">+ Добавить</button></div>` +
-      `<div class="card list-group cols2">${catList('income')}</div>` +
+      catsCompact() +
       `<div class="sec-head"><h2 class="sec-title">Личные данные</h2></div>` +
       `<div class="card">` +
       `<div class="field"><label for="prefName">Как вас зовут (для приветствия)</label>` +
@@ -12332,10 +12649,11 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       `<button class="${MF.prefs.mode === 'simple' ? 'active' : ''}" data-action="mode-set" data-id="simple">Простой</button>` +
       `<button class="${MF.prefs.mode !== 'simple' ? 'active' : ''}" data-action="mode-set" data-id="full">Полный</button>` +
       `</div><div class="tiny" style="margin-top:6px">Простой оставляет баланс, «сегодня можно», бюджет и цели.</div></div>` +
-      MF.settingsParts.tabsBlock() +
-            roundUpBlock() +
+      roundUpBlock() +
       MF.settingsParts.payday() +
-      MF.settingsParts.rules()
+      `<div class="sec-head"><h2 class="sec-title">Правила</h2></div>` +
+      `<div class="card"><button class="btn btn-ghost btn-block" data-action="rules-open">Правила категорий</button>` +
+      `<div class="tiny" style="margin-top:6px">Автокатегории для импорта и быстрой записи.</div></div>`
     );
   }
 
@@ -12403,12 +12721,30 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       `</div><div class="tiny" style="margin-top:6px">В декабре — праздничная, в январе и феврале — зимняя.</div></div>` +
       `</div>` +
 
-      (MF.i18n && MF.i18n.pickerHtml ? MF.i18n.pickerHtml() : '') +
-      (MF.looks && MF.looks.pickerHtml ? MF.looks.pickerHtml() : '') +
-      (MF.custom && MF.custom.pickerHtml ? MF.custom.pickerHtml() : '') +
-      (MF.bg && MF.bg.pickerHtml ? MF.bg.pickerHtml() : '') +
+      (MF.i18n && MF.i18n.pickerHtml
+        ? '<details class="fold"><summary class="field-label">Язык</summary>' + MF.i18n.pickerHtml() + '</details>'
+        : '') +
+      (MF.looks && MF.looks.pickerHtml
+        ? '<details class="fold"><summary class="field-label">Шрифт и цифры</summary>' + MF.looks.pickerHtml() + '</details>'
+        : '') +
+      (MF.custom && MF.custom.pickerHtml
+        ? '<details class="fold"><summary class="field-label">Масштаб и эффекты</summary>' + MF.custom.pickerHtml() + '</details>'
+        : '') +
+      (MF.bg && MF.bg.pickerHtml
+        ? '<details class="fold"><summary class="field-label">Фон приложения</summary>' + MF.bg.pickerHtml() + '</details>'
+        : '') +
+      menuBlock() +
 
 `</div>`
+    );
+  }
+
+  /* нижняя панель — в «Виде», чтобы не растягивать «Основное» */
+  function menuBlock() {
+    return (
+      '<details class="fold"><summary class="field-label">Нижняя панель</summary>' +
+      '<div class="card">' + MF.settingsParts.tabsBlock() + '</div>' +
+      '</details>'
     );
   }
 
@@ -14218,6 +14554,431 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
 
 </script>
     <script>
+/* js/goals2.js */
+/* =========================================================================
+   MoneyFlow — цели 2.0: приоритет, темп, прогноз, автопополнение
+   ========================================================================= */
+(function (MF) {
+  const GO = (MF.goals2 = {});
+  const UI = MF.UI;
+  const esc = UI.esc;
+
+  function iso(d) {
+    d = d || new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+
+  function shift(isoStr, days) {
+    const d = new Date(isoStr + 'T00:00:00');
+    d.setDate(d.getDate() + days);
+    return iso(d);
+  }
+
+  function goldAdd(sum) {
+    if (!MF.state.hero) MF.hero.state();
+    MF.state.hero.bonusGold = (Number(MF.state.hero.bonusGold) || 0) + sum;
+    MF.save();
+  }
+
+  /* ---------------------------- данные -------------------------------- */
+  GO.norm = function (g) {
+    if (!g) return null;
+    if (g.kind !== 'cushion') g.kind = 'money';
+    g.priority = !!g.priority;
+    g.shared = !!g.shared;
+    if (typeof g.accountId !== 'string') g.accountId = g.accountId || '';
+    if (!g.autoMonthly || typeof g.autoMonthly !== 'object') g.autoMonthly = null;
+    if (!Array.isArray(g.contributions)) g.contributions = [];
+    return g;
+  };
+
+  function all() {
+    return (MF.state.goals || []).map(GO.norm);
+  }
+
+  GO.done = function (g) {
+    const target = Number(g.target) || 0;
+    return target > 0 && MF.goalSaved(g) >= target;
+  };
+
+  GO.active = function () {
+    return all().filter(function (g) {
+      return !GO.done(g);
+    });
+  };
+
+  GO.completed = function () {
+    return all().filter(GO.done);
+  };
+
+  GO.priorityGoal = function () {
+    const list = GO.active();
+    return (
+      list.find(function (g) {
+        return g.priority;
+      }) || null
+    );
+  };
+
+  GO.setPriority = function (id) {
+    all().forEach(function (g) {
+      g.priority = g.id === id;
+    });
+    const g = MF.goalById(id);
+    if (g) {
+      MF.prefs.roundGoal = id;
+      MF.savePrefs();
+    }
+    MF.save();
+    UI.toast('Главная цель месяца обновлена', 'good');
+    if (MF.App && MF.App.render) MF.App.render();
+  };
+
+  GO.sortMode = function () {
+    return MF.prefs.goalsSort === 'left' ? 'left' : MF.prefs.goalsSort === 'created' ? 'created' : 'deadline';
+  };
+
+  GO.setSort = function (mode) {
+    MF.prefs.goalsSort = mode;
+    MF.savePrefs();
+    if (MF.App && MF.App.render) MF.App.render({ quick: true });
+  };
+
+  /* порядок: главная → выбранная сортировка */
+  GO.sorted = function () {
+    const mode = GO.sortMode();
+    const list = GO.active().slice();
+
+    list.sort(function (a, b) {
+      if (mode === 'created') return 0;
+      if (mode === 'left') {
+        return Math.abs(Number(a.target) - MF.goalSaved(a)) - Math.abs(Number(b.target) - MF.goalSaved(b));
+      }
+      const da = a.deadline || '9999-12-31';
+      const db = b.deadline || '9999-12-31';
+      return da < db ? -1 : da > db ? 1 : 0;
+    });
+
+    const prio = list.filter(function (g) {
+      return g.priority;
+    });
+    const rest = list.filter(function (g) {
+      return !g.priority;
+    });
+    return prio.concat(rest);
+  };
+
+  /* ---------------------------- темп ---------------------------------- */
+  GO.monthlyNeed = function (g) {
+    const saved = MF.goalSaved(g);
+    const left = Math.max(0, Number(g.target) - saved);
+    if (!g.deadline) return null;
+    const d = new Date(String(g.deadline) + 'T00:00:00');
+    const now = new Date();
+    const months = Math.max(
+      1,
+      (d.getFullYear() - now.getFullYear()) * 12 + (d.getMonth() - now.getMonth()) + (d.getDate() > now.getDate() ? 1 : 0)
+    );
+    return left / months;
+  };
+
+  GO.pace = function (g) {
+    const from = shift(MF.todayISO(), -30);
+    const sum = (g.contributions || []).reduce(function (acc, c) {
+      return String(c.date).slice(0, 10) >= from ? acc + (Number(c.amount) || 0) : acc;
+    }, 0);
+    return { last30: sum, monthly: sum, daily: sum / 30 };
+  };
+
+  GO.status = function (g) {
+    if (GO.done(g)) return { id: 'done', tone: '#43d18b', text: 'цель достигнута' };
+    const need = GO.monthlyNeed(g);
+    const pace = GO.pace(g).monthly;
+    if (g.deadline && String(g.deadline) < MF.todayISO()) {
+      return { id: 'overdue', tone: '#ff7a6b', text: 'срок прошёл' };
+    }
+    if (!need) return pace > 0 ? { id: 'ahead', tone: '#43d18b', text: 'без срока, копите' } : { id: 'idle', tone: '#94a3b8', text: 'без срока' };
+    if (pace >= need) return { id: 'ahead', tone: '#43d18b', text: 'успеваете' };
+    if (pace > 0) return { id: 'behind', tone: '#ffb020', text: 'отстаёте на ' + MF.money(Math.round(need - pace), { short: true }) + '/мес' };
+    return { id: 'idle', tone: '#ffb020', text: 'нет пополнений 30 дней' };
+  };
+
+  GO.forecast = function (g) {
+    const left = Math.max(0, Number(g.target) - MF.goalSaved(g));
+    if (left <= 0) return null;
+    const pace = GO.pace(g).monthly;
+    if (pace <= 0) return null;
+    const months = Math.ceil(left / pace);
+    if (months > 600) return null;
+    const d = new Date();
+    d.setMonth(d.getMonth() + months);
+    return { months: months, date: iso(d) };
+  };
+
+  GO.whatIf = function (g, extra) {
+    const left = Math.max(0, Number(g.target) - MF.goalSaved(g));
+    const pace = GO.pace(g).monthly;
+    const total = pace + Math.max(0, Number(extra) || 0);
+    if (left <= 0) return { months: 0, date: MF.todayISO(), left: 0 };
+    if (total <= 0) return null;
+    const months = Math.ceil(left / total);
+    const d = new Date();
+    d.setMonth(d.getMonth() + months);
+    return { months: months, date: iso(d), left: left, monthly: total };
+  };
+
+  /* ------------------------- пополнения ------------------------------- */
+  GO.lastContrib = function (g) {
+    const list = (g.contributions || []).slice().sort(function (a, b) {
+      return a.date < b.date ? 1 : -1;
+    });
+    return list[0] || null;
+  };
+
+  GO.lastContribs = function (g, n) {
+    return (g.contributions || [])
+      .slice()
+      .sort(function (a, b) {
+        return a.date < b.date ? 1 : -1;
+      })
+      .slice(0, n || 3);
+  };
+
+  GO.quickAdd = function (id, sum) {
+    const g = MF.goalById(id);
+    if (!g) return;
+    const accountId = g.accountId || (MF.state.accounts[0] && MF.state.accounts[0].id);
+    const left = Math.max(0, Number(g.target) - MF.goalSaved(g));
+    const amount = left > 0 ? Math.min(Number(sum) || 0, left) : Number(sum) || 0;
+    if (amount <= 0) return;
+    MF.addContribution(id, amount, accountId, MF.todayISO(), 'быстрое пополнение');
+    UI.toast('+' + MF.money(amount, { short: true }) + ' в «' + g.name + '»', 'good');
+    if (MF.App && MF.App.render) MF.App.render({ quick: true });
+  };
+
+  GO.fromFree = function (id) {
+    const g = MF.goalById(id);
+    if (!g) return;
+    let free = 0;
+    try {
+      const safe = MF.plan.safe();
+      free = Math.max(0, Math.min(safe.leftToday, safe.free));
+    } catch (e) {
+      free = 0;
+    }
+    const left = Math.max(0, Number(g.target) - MF.goalSaved(g));
+    const amount = Math.round(Math.min(free, left));
+    if (amount < 50) {
+      UI.toast('Свободных денег сегодня нет', '');
+      return;
+    }
+    GO.quickAdd(id, amount);
+  };
+
+  GO.repeatLast = function (id) {
+    const g = MF.goalById(id);
+    if (!g) return;
+    const last = GO.lastContrib(g);
+    if (!last) {
+      UI.toast('Пополнений ещё не было', '');
+      return;
+    }
+    GO.quickAdd(id, Number(last.amount) || 0);
+  };
+
+  /* --------------------------- подушка -------------------------------- */
+  GO.cushionMonths = function (g) {
+    const key = MF.currentMonth();
+    let expense = 0;
+    try {
+      expense = MF.summary(MF.addMonths(key, -1)).expense;
+    } catch (e) {}
+    if (!expense) {
+      try {
+        expense = MF.summary(key).expense;
+      } catch (e) {}
+    }
+    if (!expense) return null;
+    return MF.goalSaved(g) / expense;
+  };
+
+  /* ------------------------ остаток бюджета --------------------------- */
+  GO.leftover = function () {
+    const key = MF.currentMonth();
+    let budget = { total: 0 };
+    let spent = 0;
+    try {
+      budget = MF.budgetFor(key);
+      spent = MF.summary(key).expense;
+    } catch (e) {
+      return 0;
+    }
+    if (!budget.total) return 0;
+    return Math.max(0, budget.total - spent);
+  };
+
+  GO.takeLeftover = function (id) {
+    const sum = GO.leftover();
+    if (sum < 100) {
+      UI.toast('Остатка бюджета пока нет', '');
+      return;
+    }
+    GO.quickAdd(id, sum);
+  };
+
+  /* --------------------------- автопополнение ------------------------- */
+  GO.autoRun = function () {
+    const today = new Date();
+    const month = MF.currentMonth();
+    let moved = 0;
+
+    all().forEach(function (g) {
+      const auto = g.autoMonthly;
+      if (!auto || !(Number(auto.amount) > 0)) return;
+      if (GO.done(g)) return;
+      if (g.autoLast === month) return;
+      if (today.getDate() < Math.max(1, Math.min(28, Number(auto.day) || 1))) return;
+
+      const accountId = g.accountId || (MF.state.accounts[0] && MF.state.accounts[0].id);
+      MF.addContribution(g.id, Number(auto.amount), accountId, iso(today), 'автопополнение');
+      g.autoLast = month;
+      moved += Number(auto.amount);
+    });
+
+    if (moved > 0) {
+      MF.save();
+      UI.toast('Автопополнение целей: +' + MF.money(moved, { short: true }), 'good');
+    }
+    return moved;
+  };
+
+  /* ------------------------ награда за цель --------------------------- */
+  GO.award = function () {
+    let awarded = 0;
+    all().forEach(function (g) {
+      if (!GO.done(g) || g.rewarded) return;
+      g.rewarded = true;
+      g.completedAt = MF.todayISO();
+      goldAdd(120);
+      awarded++;
+    });
+    if (awarded > 0) {
+      MF.save();
+      UI.toast('🏆 Цель достигнута: +' + awarded * 120 + ' 🪙', 'good');
+    }
+    return awarded;
+  };
+
+  /* -------------------------- «что если» ------------------------------ */
+  GO.openWhatIf = function (id) {
+    const g = MF.goalById(id);
+    if (!g) return;
+    const steps = [0, 1000, 2000, 3000, 5000];
+
+    function body(extra) {
+      const r = GO.whatIf(g, extra);
+      if (!r) return '<p class="tiny">Пока нет пополнений — добавьте первое, и прогноз появится.</p>';
+      const f = GO.forecast(g);
+      return (
+        '<div class="extra-box">' +
+        '<div class="extra-row"><span>Копим в месяц</span><b>' + MF.money(r.monthly, { short: true }) + '</b></div>' +
+        '<div class="extra-row"><span>Осталось</span><b>' + MF.money(r.left, { short: true }) + '</b></div>' +
+        '<div class="extra-sep"></div>' +
+        '<div class="extra-row"><span>Закроете через</span><b>' + r.months + ' мес.</b></div>' +
+        '<div class="extra-row extra-good"><span>Дата</span><b>' + UI.longDate(r.date) + '</b></div>' +
+        (f ? '<div class="extra-row"><span>Сейчас</span><b>' + UI.longDate(f.date) + '</b></div>' : '') +
+        '</div>' +
+        '<div class="chip-row" style="margin-top:12px">' +
+        steps
+          .map(function (s) {
+            return (
+              '<button class="chip ' + (Number(extra) === s ? 'active' : '') + '" data-action="goal-whatif-step" data-id="' +
+              g.id + '" data-sum="' + s + '">' + (s ? '+' + MF.num(s) + ' ₽' : 'как сейчас') + '</button>'
+            );
+          })
+          .join('') +
+        '</div>'
+      );
+    }
+
+    UI.sheet({
+      title: '📈 Что если копить больше',
+      subtitle: esc(g.name),
+      body: '<div id="whatIfBody">' + body(0) + '</div>',
+      wide: true
+    });
+  };
+
+  GO.whatIfStep = function (id, sum) {
+    const g = MF.goalById(id);
+    if (!g) return;
+    const r = GO.whatIf(g, sum);
+    const f = GO.forecast(g);
+    const box = document.getElementById('whatIfBody');
+    if (!box || !r) return;
+    box.innerHTML =
+      '<div class="extra-box">' +
+      '<div class="extra-row"><span>Копим в месяц</span><b>' + MF.money(r.monthly, { short: true }) + '</b></div>' +
+      '<div class="extra-row"><span>Осталось</span><b>' + MF.money(r.left, { short: true }) + '</b></div>' +
+      '<div class="extra-sep"></div>' +
+      '<div class="extra-row"><span>Закроете через</span><b>' + r.months + ' мес.</b></div>' +
+      '<div class="extra-row extra-good"><span>Дата</span><b>' + UI.longDate(r.date) + '</b></div>' +
+      (f ? '<div class="extra-row"><span>Сейчас</span><b>' + UI.longDate(f.date) + '</b></div>' : '') +
+      '</div>' +
+      '<div class="chip-row" style="margin-top:12px">' +
+      [0, 1000, 2000, 3000, 5000]
+        .map(function (s) {
+          return (
+            '<button class="chip ' + (Number(sum) === s ? 'active' : '') + '" data-action="goal-whatif-step" data-id="' +
+            g.id + '" data-sum="' + s + '">' + (s ? '+' + MF.num(s) + ' ₽' : 'как сейчас') + '</button>'
+          );
+        })
+        .join('') +
+      '</div>';
+  };
+
+  /* -------------------------- шаблоны ---------------------------------- */
+  const TEMPLATES = [
+    { id: 'trip', name: 'Отпуск', icon: '✈️', color: '#4cc3ff', months: 6, target: 150000 },
+    { id: 'tech', name: 'Техника', icon: '💻', color: '#b06bff', months: 4, target: 90000 },
+    { id: 'cushion', name: 'Подушка', icon: '🛡️', color: '#43d18b', months: 6, target: 300000, kind: 'cushion' },
+    { id: 'gift', name: 'Подарок', icon: '🎁', color: '#ffb020', months: 2, target: 15000 }
+  ];
+
+  GO.templates = function () {
+    return TEMPLATES;
+  };
+
+  GO.templateData = function (id) {
+    const t = TEMPLATES.find(function (x) {
+      return x.id === id;
+    });
+    if (!t) return null;
+    const d = new Date();
+    d.setMonth(d.getMonth() + t.months);
+    return {
+      name: t.name,
+      icon: t.icon,
+      color: t.color,
+      target: t.target,
+      deadline: iso(d),
+      kind: t.kind || 'money'
+    };
+  };
+
+  /* ---------------------------- запуск -------------------------------- */
+  GO.boot = function () {
+    try {
+      GO.autoRun();
+    } catch (e) {}
+    try {
+      GO.award();
+    } catch (e) {}
+  };
+})(window.MF);
+
+</script>
+    <script>
 /* js/split.js */
 /* =========================================================================
    MoneyFlow — разделить счёт
@@ -14794,7 +15555,17 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
   let goalDraft = null;
 
   function goalBody(d) {
+    const tpl = MF.goals2 ? MF.goals2.templates() : [];
+    const accounts = MF.state.accounts || [];
+
     return (
+      `<div class="field"><span class="field-label">Готовые шаблоны</span><div class="chip-row">` +
+      tpl
+        .map(function (t) {
+          return '<button type="button" class="chip" data-action="goal-template" data-id="' + t.id + '">' + t.icon + ' ' + t.name + '</button>';
+        })
+        .join('') +
+      `</div></div>` +
       `<div class="field"><label for="gName">Название</label>` +
       `<input id="gName" class="input" maxlength="40" placeholder="Например: Отпуск в Турции" value="${esc(d.name || '')}"></div>` +
       `<div class="row-between" style="gap:10px;align-items:flex-start">` +
@@ -14814,7 +15585,30 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       `<div class="field"><div class="row-between"><label for="gAuto">Откладывать автоматически</label>` +
       `<span class="tiny">% с дохода</span></div>` +
       `<input id="gAuto" class="input" inputmode="numeric" placeholder="0" value="${d.autoPercent || ''}"></div>` +
-      `<div class="field"><span class="field-label">Иконка</span>${emojiPicker(d.icon)}</div>` +
+      `<div class="field"><span class="field-label">Тип цели</span>` +
+      `<div class="seg seg-2" style="margin:0">` +
+      `<button type="button" class="${d.kind === 'cushion' ? '' : 'active'}" data-action="goal-kind" data-id="money">Обычная</button>` +
+      `<button type="button" class="${d.kind === 'cushion' ? 'active' : ''}" data-action="goal-kind" data-id="cushion">Подушка</button>` +
+      `</div></div>` +
+      `<div class="field"><label for="gAccount">Копить со счёта</label>` +
+      `<select id="gAccount" class="input">` +
+      `<option value="">— любой —</option>` +
+      accounts
+        .map(function (a) {
+          return '<option value="' + a.id + '"' + (d.accountId === a.id ? ' selected' : '') + '>' + a.icon + ' ' + esc(a.name) + '</option>';
+        })
+        .join('') +
+      `</select></div>` +
+      `<div class="field"><div class="row-between"><span class="field-label">Автопополнение</span><span class="tiny">1-е число</span></div>` +
+      `<div class="row-between" style="gap:8px">` +
+      `<input id="gAutoDay" class="input" inputmode="numeric" placeholder="день" value="${d.autoMonthly && d.autoMonthly.day ? d.autoMonthly.day : ''}" style="flex:0 0 90px">` +
+      `<input id="gAutoSum" class="input" inputmode="numeric" placeholder="сумма" value="${d.autoMonthly && d.autoMonthly.amount ? MF.num(d.autoMonthly.amount) : ''}">` +
+      `</div></div>` +
+      `<div class="field"><button type="button" class="switch-row" data-action="goal-shared">` +
+      `<span>Общая цель (для семьи)</span><span class="switch ${d.shared ? 'on' : ''}"><i></i></span></button></div>` +
+      `<div class="field"><button type="button" class="switch-row" data-action="goal-priority-toggle">` +
+      `<span>Сделать главной целью месяца</span><span class="switch ${d.priority ? 'on' : ''}"><i></i></span></button></div>` +
+            `<details class="field"><summary class="field-label">Иконка</summary>${emojiPicker(d.icon)}</details>` +
       `<div class="field"><span class="field-label">Обложка</span>${photoPicker(d.photo)}</div>` +
       `<div class="field"><span class="field-label">Цвет</span>${colorPicker(d.color)}</div>`
     );
@@ -14921,6 +15715,22 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
     }, 60);
   };
 
+  F.goalDraftRef = function () {
+    if (!goalDraft) goalDraft = {};
+    return goalDraft;
+  };
+
+  F.setGoalDraft = function (patch) {
+    if (!goalDraft) return;
+    Object.assign(goalDraft, patch || {});
+    const kind = document.querySelector('.seg [data-action="goal-kind"].active');
+    if (kind && patch && patch.kind) {
+      Array.prototype.forEach.call(document.querySelectorAll('[data-action="goal-kind"]'), function (b) {
+        b.classList.toggle('active', b.dataset.id === patch.kind);
+      });
+    }
+  };
+
   F.openGoal = function (goal) {
     goalDraft = goal
       ? Object.assign({}, goal)
@@ -14953,7 +15763,16 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       note: (document.getElementById('gNote').value || '').trim(),
       icon: goalDraft.icon,
       color: goalDraft.color,
-      photo: goalDraft.photo || ''
+      photo: goalDraft.photo || '',
+      kind: goalDraft.kind === 'cushion' ? 'cushion' : 'money',
+      accountId: (document.getElementById('gAccount') || {}).value || '',
+      shared: !!goalDraft.shared,
+      priority: !!goalDraft.priority,
+      autoMonthly: (function () {
+        const day = Number((document.getElementById('gAutoDay') || {}).value) || 0;
+        const amount = parseAmount((document.getElementById('gAutoSum') || {}).value) || 0;
+        return day > 0 && amount > 0 ? { day: Math.min(28, day), amount: amount } : null;
+      })()
     };
     if (goalDraft.id) {
       MF.updateGoal(goalDraft.id, data);
@@ -17591,7 +18410,7 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
   /* ----------------------------- экран -------------------------------- */
   MF.screens.awards = function () {
     const rawTab = (MF.prefs && MF.prefs.awardsTab) || 'ach';
-    const tab = rawTab === 'chal' || rawTab === 'hero' ? rawTab : 'ach';
+    const tab = rawTab === 'chal' || rawTab === 'arena' ? rawTab : 'ach';
     const c = A.count();
 
     const list = A.list().sort((a, b) => {
@@ -17599,7 +18418,10 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       return b.percent - a.percent;
     });
 
-    const cards = list
+    const showAll = !!MF.prefs.achAll;
+    const shown = showAll ? list : list.slice(0, 8);
+
+    const cards = shown
       .map(
         (a) =>
           `<div class="ach-card ${a.unlocked ? 'on' : ''}">` +
@@ -17618,15 +18440,20 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
         title: 'Награды',
         sub: `${c.unlocked} из ${c.total} достижений`
       }) +
-      `<div class="seg seg-2" style="margin-bottom:14px">` +
+      `<div class="seg seg-3" style="margin-bottom:14px">` +
+      `<button class="seg-btn ${tab === 'arena' ? 'active' : ''}" data-action="awards-tab" data-id="arena">Арена</button>` +
       `<button class="seg-btn ${tab === 'ach' ? 'active' : ''}" data-action="awards-tab" data-id="ach">Достижения</button>` +
       `<button class="seg-btn ${tab === 'chal' ? 'active' : ''}" data-action="awards-tab" data-id="chal">Челленджи</button>` +
-      `<button class="seg-btn ${tab === 'hero' ? 'active' : ''}" data-action="awards-tab" data-id="hero">Герой</button>` +
       `</div>` +
       (tab === 'ach'
-        ? `<div class="ach-grid">${cards}</div>`
-        : tab === 'hero'
-          ? MF.hero.screenHtml()
+        ? `<div class="ach-grid">${cards}</div>` +
+          (list.length > 8
+            ? `<button class="btn btn-ghost btn-block btn-sm" data-action="ach-all" style="margin-top:12px">` +
+              (showAll ? 'Свернуть' : 'Показать все ' + list.length) +
+              `</button>`
+            : '')
+        : tab === 'arena'
+          ? MF.battle.screenHtml()
           : MF.challenge.listHtml())
     );
   };
@@ -18237,6 +19064,38 @@ html[data-font="system"] { --font: "Inter", "SF Pro Display", -apple-system, "Se
       `<span class="card-link">сила ${power} · ⚡ ${MF.engage ? MF.engage.energy().left : 0} · побед ${defeatedTotal}</span></div>` +
       `<p class="tiny" style="margin:0 2px 10px">Урон — от вашей силы. У врагов есть броня, уклонение и регенерация; у боссов включается ярость. Победа даёт золото и лут, враг возвращается крепче.</p>` +
       cards
+    );
+  };
+
+  /* компактная арена на экране героя: три ближайших врага */
+  B.compactHtml = function () {
+    const list = B.list();
+    const shown = list.slice(0, 3);
+    const won = list.reduce(function (sum, x) {
+      return sum + (x.defeated || 0);
+    }, 0);
+
+    return (
+      '<div class="card arena-mini">' +
+      '<div class="card-head"><span class="card-title">⚔️ Арена</span>' +
+      '<span class="card-link">' + list.length + ' врагов · побед ' + won + '</span></div>' +
+      '<div class="arena-mini-list">' +
+      shown
+        .map(function (x) {
+          return (
+            '<div class="arena-mini-row">' +
+            '<span class="arena-mini-ico">' + x.def.icon + '</span>' +
+            '<span class="arena-mini-name">' + UI.esc(x.def.name) + '</span>' +
+            '<span class="tiny">' + x.hp + '/' + x.max + '</span>' +
+            '<button class="btn btn-primary btn-sm" data-action="battle-hit" data-id="' + x.def.id + '">Ударить</button>' +
+            '</div>'
+          );
+        })
+        .join('') +
+      '</div>' +
+      '<button class="btn btn-ghost btn-block" data-action="arena-all" style="margin-top:10px">Все ' +
+      list.length + ' врагов</button>' +
+      '</div>'
     );
   };
 
@@ -19786,7 +20645,7 @@ H.rollLegendary = function (chance) {
       `<div class="section-head" style="margin-top:18px"><h2>Реликвии</h2>` +
       `<span class="card-link">взято ${(s.worn || []).length} из ${MF.hero.extraLimit} · всего ${s.inventory.length}</span></div>` +
       inv +
-      (MF.battle ? MF.battle.screenHtml() : '') +
+      (MF.battle && MF.battle.compactHtml ? MF.battle.compactHtml() : '') +
       `<div class="note-card" style="margin-top:14px">Опыт растёт от реальных действий, каждый уровень даёт очко и сундук. Костюмы открываются за пройденные челленджи. Золото — виртуальное, не деньги.</div>`
     );
   };
@@ -24151,7 +25010,7 @@ H.rollLegendary = function (chance) {
   ];
 
   /* блоки, которые остаются в простом режиме */
-  C.simpleKeep = ['hero', 'heromini', 'stats', 'safe', 'payday', 'budget', 'goals'];
+  C.simpleKeep = ['hero', 'stats', 'safe', 'payday', 'budget', 'goals'];
 
   C.hidden = function () {
     return Array.isArray(MF.prefs.dashHidden) ? MF.prefs.dashHidden.slice() : [];
@@ -25086,9 +25945,27 @@ H.rollLegendary = function (chance) {
     'tx-open-group': (el) => F.openGroupTx(el.dataset.id),
     'sheet-back': () => UI.goBackSheet(),
     'awards-tab': (el) => {
-      MF.prefs.awardsTab = el.dataset.id === 'chal' || el.dataset.id === 'hero' ? el.dataset.id : 'ach';
+      MF.prefs.awardsTab = el.dataset.id === 'chal' || el.dataset.id === 'arena' ? el.dataset.id : 'ach';
       MF.savePrefs();
       render();
+    },
+    'cats-all': () => MF.openCatsSheet(),
+    'rules-open': () => MF.openRulesSheet(),
+    'advice-all': () => {
+      MF.prefs.adviceAll = !MF.prefs.adviceAll;
+      MF.savePrefs();
+      render({ quick: true });
+    },
+    'ach-all': () => {
+      MF.prefs.achAll = !MF.prefs.achAll;
+      MF.savePrefs();
+      render({ quick: true });
+    },
+    'arena-all': () => {
+      MF.prefs.awardsTab = 'arena';
+      MF.savePrefs();
+      MF.App.go('awards');
+      MF.App.render();
     },    'tab-toggle': (el) => App.toggleTab(el.dataset.id),
     'tab-up': (el) => App.moveTab(el.dataset.id, -1),
     'tab-down': (el) => App.moveTab(el.dataset.id, 1),
@@ -25339,6 +26216,41 @@ H.rollLegendary = function (chance) {
     'budget-row-save': (el) => F.saveBudgetRow(el.dataset.id),
     'budget-save': () => F.saveBudget(),
     'goal-new': () => F.openGoal(null),
+    'goal-kind': (el) => {
+      if (MF.forms.setGoalDraft) MF.forms.setGoalDraft({ kind: el.dataset.id });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-action="goal-kind"]'), function (b) {
+        b.classList.toggle('active', b.dataset.id === el.dataset.id);
+      });
+    },
+    'goal-shared': (el) => {
+      if (!MF.forms.goalDraftRef) return;
+      const d = MF.forms.goalDraftRef();
+      d.shared = !d.shared;
+      el.querySelector('.switch').classList.toggle('on', d.shared);
+    },
+    'goal-priority-toggle': (el) => {
+      const d = MF.forms.goalDraftRef();
+      d.priority = !d.priority;
+      el.querySelector('.switch').classList.toggle('on', d.priority);
+    },
+    'goal-quick': (el) => MF.goals2.quickAdd(el.dataset.id, Number(el.dataset.sum)),
+    'goal-free': (el) => MF.goals2.fromFree(el.dataset.id),
+    'goal-repeat': (el) => MF.goals2.repeatLast(el.dataset.id),
+    'goal-priority': (el) => MF.goals2.setPriority(el.dataset.id),
+    'goal-whatif': (el) => MF.goals2.openWhatIf(el.dataset.id),
+    'goal-whatif-step': (el) => MF.goals2.whatIfStep(el.dataset.id, Number(el.dataset.sum)),
+    'goal-leftover': (el) => MF.goals2.takeLeftover(el.dataset.id),
+    'goals-sort': (el) => MF.goals2.setSort(el.dataset.id),
+    'goal-template': (el) => {
+      const t = MF.goals2.templateData(el.dataset.id);
+      if (!t) return;
+      const set = (id, v) => { const n = document.getElementById(id); if (n) n.value = v; };
+      set('gName', t.name);
+      set('gTarget', MF.num(t.target));
+      set('gDeadline', t.deadline);
+      if (MF.forms.setGoalDraft) MF.forms.setGoalDraft({ icon: t.icon, color: t.color, kind: t.kind });
+      MF.UI.toast('Шаблон «' + t.name + '» подставлен', 'good');
+    },
     'goal-open': (el) => F.openGoalDetail(el.dataset.id),
     'goal-edit': (el) => F.openGoal(MF.goalById(el.dataset.id)),
     'goal-add-money': (el) => F.openGoalDetail(el.dataset.id),
@@ -25737,6 +26649,7 @@ H.rollLegendary = function (chance) {
     quickFromUrl();
     sharedFromUrl();
     if (MF.retention && MF.retention.boot) MF.retention.boot();
+    if (MF.goals2 && MF.goals2.boot) MF.goals2.boot();
     if (MF.engage && MF.engage.autoRecap) {
       setTimeout(function () {
         try {
